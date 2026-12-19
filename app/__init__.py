@@ -77,6 +77,8 @@ def _register_blueprints(app: Flask) -> None:
 def _register_template_helpers(app: Flask) -> None:
     from .services import reference_data
 
+    app.jinja_env.globals["category_icon"] = reference_data.category_icon
+
     @app.context_processor
     def inject_globals():
         unread = 0
