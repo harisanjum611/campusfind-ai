@@ -1,0 +1,142 @@
+{% extends "base.html" %}
+{% block layout %}
+<div class="app">
+  <aside class="sidebar" aria-label="Main navigation">
+    <a href="{{ url_for('admin.dashboard') if current_user.is_admin else url_for('student.dashboard') }}" class="sidebar-brand">
+      <div class="brand-mark"><i data-lucide="scan-search"></i></div>
+      <div>
+        <div class="brand-name">CampusFind <span>AI</span></div>
+        <div class="brand-sub">{{ UNIVERSITY_NAME }}</div>
+      </div>
+    </a>
+
+    <nav class="sidebar-nav">
+      {% set ep = request.endpoint or '' %}
+      {% if current_user.is_admin %}
+        <div class="nav-section">Administration</div>
+        <a href="{{ url_for('admin.dashboard') }}" class="nav-link {{ 'active' if ep == 'admin.dashboard' }}"><i data-lucide="layout-dashboard"></i>Overview</a>
+        <a href="{{ url_for('admin.analytics_page') }}" class="nav-link {{ 'active' if ep == 'admin.analytics_page' }}"><i data-lucide="bar-chart-3"></i>Analytics</a>
+        <a href="{{ url_for('admin.claims') }}" class="nav-link {{ 'active' if ep.startswith('admin.claim') }}"><i data-lucide="shield-check"></i>Verify Claims</a>
+        <a href="{{ url_for('admin.matches') }}" class="nav-link {{ 'active' if ep == 'admin.matches' }}"><i data-lucide="sparkles"></i>AI Matches</a>
+        <a href="{{ url_for('admin.items') }}" class="nav-link {{ 'active' if ep == 'admin.items' }}"><i data-lucide="package"></i>All Reports</a>
+        <a href="{{ url_for('admin.users') }}" class="nav-link {{ 'active' if ep.startswith('admin.user') }}"><i data-lucide="users"></i>Students</a>
+        <a href="{{ url_for('admin.rewards') }}" class="nav-link {{ 'active' if ep == 'admin.rewards' }}"><i data-lucide="award"></i>Rewards</a>
+        <a href="{{ url_for('admin.notifications') }}" class="nav-link {{ 'active' if ep == 'admin.notifications' }}"><i data-lucide="megaphone"></i>Broadcasts</a>
+        <a href="{{ url_for('admin.locations') }}" class="nav-link {{ 'active' if ep == 'admin.locations' }}"><i data-lucide="map-pinned"></i>Locations</a>
+        <a href="{{ url_for('admin.system') }}" class="nav-link {{ 'active' if ep == 'admin.system' }}"><i data-lucide="cpu"></i>AI Engine</a>
+
+        <div class="nav-section">Explore</div>
+        <a href="{{ url_for('items.browse') }}" class="nav-link {{ 'active' if ep == 'items.browse' }}"><i data-lucide="search"></i>Browse Items</a>
+        <a href="{{ url_for('map.index') }}" class="nav-link {{ 'active' if ep == 'map.index' }}"><i data-lucide="map"></i>Campus Map</a>
+        <a href="{{ url_for('assistant.index') }}" class="nav-link {{ 'active' if ep == 'assistant.index' }}"><i data-lucide="bot"></i>AI Assistant</a>
+      {% else %}
+        <div class="nav-section">Workspace</div>
+        <a href="{{ url_for('student.dashboard') }}" class="nav-link {{ 'active' if ep == 'student.dashboard' }}"><i data-lucide="layout-dashboard"></i>Dashboard</a>
+        <a href="{{ url_for('items.report', item_type='lost') }}" class="nav-link {{ 'active' if ep == 'items.report' and request.view_args.get('item_type') == 'lost' }}"><i data-lucide="file-plus-2"></i>Report Lost</a>
+        <a href="{{ url_for('items.report', item_type='found') }}" class="nav-link {{ 'active' if ep == 'items.report' and request.view_args.get('item_type') == 'found' }}"><i data-lucide="hand-helping"></i>Report Found</a>
+        <a href="{{ url_for('items.browse') }}" class="nav-link {{ 'active' if ep == 'items.browse' }}"><i data-lucide="search"></i>Browse Items</a>
+        <a href="{{ url_for('items.my_reports') }}" class="nav-link {{ 'active' if ep == 'items.my_reports' }}"><i data-lucide="folder-kanban"></i>My Reports</a>
+
+        <div class="nav-section">AI &amp; Campus</div>
+        <a href="{{ url_for('matches.index') }}" class="nav-link {{ 'active' if ep.startswith('matches.') }}"><i data-lucide="sparkles"></i>AI Matches</a>
+        <a href="{{ url_for('map.index') }}" class="nav-link {{ 'active' if ep == 'map.index' }}"><i data-lucide="map"></i>Campus Map</a>
+        <a href="{{ url_for('assistant.index') }}" class="nav-link {{ 'active' if ep == 'assistant.index' }}"><i data-lucide="bot"></i>AI Assistant</a>
+
+        <div class="nav-section">Account</div>
+        <a href="{{ url_for('claims.my_claims') }}" class="nav-link {{ 'active' if ep.startswith('claims.') }}"><i data-lucide="shield-check"></i>My Claims</a>
+        <a href="{{ url_for('student.rewards') }}" class="nav-link {{ 'active' if ep == 'student.rewards' }}"><i data-lucide="award"></i>Rewards</a>
+        <a href="{{ url_for('notifications.page') }}" class="nav-link {{ 'active' if ep == 'notifications.page' }}">
+          <i data-lucide="bell"></i>Notifications
+          {% if unread_notifications %}<span class="nav-badge">{{ unread_notifications }}</span>{% endif %}
+        </a>
+        <a href="{{ url_for('student.profile') }}" class="nav-link {{ 'active' if ep == 'student.profile' }}"><i data-lucide="user-cog"></i>Profile</a>
+      {% endif %}
+    </nav>
+
+    {% if not current_user.is_admin %}
+      <div class="sidebar-footer">
+        <a href="{{ url_for('student.rewards') }}" class="points-card">
+          <div class="icon-wrap"><i data-lucide="trophy"></i></div>
+          <div>
+            <strong>{{ current_user.total_points }} pts</strong>
+            <span class="text-xs" style="color:rgba(209,250,229,.7)">Reward Balance</span>
+          </div>
+        </a>
+      </div>
+    {% endif %}
+  </aside>
+
+  <div class="sidebar-overlay"></div>
+
+  <div class="main">
+    <header class="topbar">
+      <button type="button" class="btn btn-ghost btn-icon menu-toggle" data-sidebar-toggle aria-label="Menu">
+        <i data-lucide="menu"></i>
+      </button>
+
+      <form action="{{ url_for('items.browse') }}" method="get" class="topbar-search">
+        <i data-lucide="search"></i>
+        <input type="search" name="q" placeholder="Search lost or found items…" value="{{ request.args.get('q', '') }}">
+      </form>
+
+      <div class="topbar-actions">
+        <button type="button" class="btn btn-ghost btn-icon" data-theme-toggle aria-label="Toggle theme" title="Toggle dark/light theme">
+          <i data-lucide="sun"></i>
+        </button>
+
+        <!-- Notification bell -->
+        <div id="notif-dropdown" class="dropdown" data-dropdown data-poll="{{ poll_seconds }}">
+          <button type="button" class="btn btn-ghost btn-icon bell" data-dropdown-btn aria-label="Notifications">
+            <i data-lucide="bell"></i>
+            <span id="notif-count" class="bell-count {{ 'hidden' if not unread_notifications }}">{{ unread_notifications }}</span>
+          </button>
+          <div class="dropdown-menu notif-panel">
+            <div class="notif-head">
+              <strong>Notifications</strong>
+              <button type="button" id="notif-read-all" class="btn btn-ghost btn-sm">Mark all read</button>
+            </div>
+            <div id="notif-list" class="notif-list"></div>
+            <div class="notif-foot">
+              <a href="{{ url_for('notifications.page') }}" class="text-sm fw-600">View all notifications</a>
+            </div>
+          </div>
+        </div>
+
+        <!-- User menu -->
+        <div class="dropdown" data-dropdown>
+          <button type="button" class="btn btn-ghost gap-2" data-dropdown-btn style="padding:.3rem .6rem">
+            <div class="avatar avatar-sm">
+              {% if current_user.avatar_path %}<img src="{{ url_for('uploads.avatar', user_id=current_user.id) }}" alt="">{% else %}{{ current_user.initials }}{% endif %}
+            </div>
+            <span class="text-sm fw-600">{{ current_user.first_name }}</span>
+            <i data-lucide="chevron-down" style="width:15px"></i>
+          </button>
+          <div class="dropdown-menu">
+            <div class="dropdown-header">
+              <div class="fw-600 text-sm">{{ current_user.full_name }}</div>
+              <div class="text-xs muted">{{ current_user.email }}</div>
+            </div>
+            <a href="{{ url_for('student.profile') }}" class="dropdown-item"><i data-lucide="user"></i>Profile</a>
+            {% if not current_user.is_admin %}
+              <a href="{{ url_for('student.rewards') }}" class="dropdown-item"><i data-lucide="award"></i>Rewards ({{ current_user.total_points }} pts)</a>
+            {% endif %}
+            <form action="{{ url_for('auth.logout') }}" method="post">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+              <button type="submit" class="dropdown-item" style="color:#f87171"><i data-lucide="log-out"></i>Sign out</button>
+            </form>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <main class="content">
+      {% block content %}{% endblock %}
+    </main>
+
+    <footer class="footer">
+      <span>{{ APP_NAME }} · AI-Powered University Lost &amp; Found</span>
+      <span>{{ UNIVERSITY_NAME }} · {{ current_year }}</span>
+    </footer>
+  </div>
+</div>
+{% endblock %}

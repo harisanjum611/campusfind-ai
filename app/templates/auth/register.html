@@ -1,0 +1,67 @@
+{% extends "layouts/public.html" %}
+{% block title %}Create Student Account{% endblock %}
+{% block content %}
+<div class="auth-wrap">
+  <div class="card auth-card wide">
+    <div class="auth-head">
+      <div class="brand-mark"><i data-lucide="user-plus"></i></div>
+      <h1>Create Student Account</h1>
+      <p class="muted text-sm mb-0">Join {{ APP_NAME }} to report items, view AI matches and earn rewards</p>
+    </div>
+
+    <form method="post" novalidate>
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <div class="form-row">
+        <div class="form-group">
+          <label for="full_name">Full Name</label>
+          <input id="full_name" name="full_name" type="text" required value="{{ form.get('full_name','') }}" class="{{ 'is-invalid' if errors.get('full_name') }}">
+          {% if errors.get('full_name') %}<div class="field-error">{{ errors['full_name'] }}</div>{% endif %}
+        </div>
+        <div class="form-group">
+          <label for="student_id">Student ID</label>
+          <input id="student_id" name="student_id" type="text" required placeholder="e.g. CS-2024-019" value="{{ form.get('student_id','') }}" class="{{ 'is-invalid' if errors.get('student_id') }}">
+          {% if errors.get('student_id') %}<div class="field-error">{{ errors['student_id'] }}</div>{% endif %}
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label for="email">University Email</label>
+        <input id="email" name="email" type="email" required value="{{ form.get('email','') }}" class="{{ 'is-invalid' if errors.get('email') }}">
+        {% if errors.get('email') %}<div class="field-error">{{ errors['email'] }}</div>{% endif %}
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label for="department">Department <span class="label-hint">(optional)</span></label>
+          <input id="department" name="department" type="text" placeholder="Computer Science" value="{{ form.get('department','') }}">
+        </div>
+        <div class="form-group">
+          <label for="phone">Phone <span class="label-hint">(optional)</span></label>
+          <input id="phone" name="phone" type="tel" value="{{ form.get('phone','') }}" class="{{ 'is-invalid' if errors.get('phone') }}">
+          {% if errors.get('phone') %}<div class="field-error">{{ errors['phone'] }}</div>{% endif %}
+        </div>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label for="password">Password</label>
+          <input id="password" name="password" type="password" required minlength="8" class="{{ 'is-invalid' if errors.get('password') }}">
+          <div class="field-help">At least 8 characters with letters and numbers.</div>
+          {% if errors.get('password') %}<div class="field-error">{{ errors['password'] }}</div>{% endif %}
+        </div>
+        <div class="form-group">
+          <label for="confirm_password">Confirm Password</label>
+          <input id="confirm_password" name="confirm_password" type="password" required class="{{ 'is-invalid' if errors.get('confirm_password') }}">
+          {% if errors.get('confirm_password') %}<div class="field-error">{{ errors['confirm_password'] }}</div>{% endif %}
+        </div>
+      </div>
+
+      <button type="submit" class="btn btn-primary btn-block btn-lg mt-2">Create Account</button>
+    </form>
+
+    <p class="text-center text-sm muted mt-4 mb-0">
+      Already registered? <a href="{{ url_for('auth.login') }}" class="fw-600">Sign in</a>
+    </p>
+  </div>
+</div>
+{% endblock %}

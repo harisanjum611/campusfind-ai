@@ -1,0 +1,62 @@
+{% extends "layouts/app_shell.html" %}
+{% from "components/macros.html" import empty_state %}
+{% block title %}AI Matches{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div>
+    <div class="eyebrow"><i data-lucide="sparkles"></i>AI Matching Engine</div>
+    <h1>Potential Matches</h1>
+    <p>Ranked comparisons computed from Sentence Transformers text embeddings and MobileNetV2 visual features.</p>
+  </div>
+</div>
+
+<div class="tabs" data-tabs>
+  <button type="button" class="tab active" data-tab="owner"><i data-lucide="search-x"></i>For Your Lost Items <span class="count">{{ as_owner|length }}</span></button>
+  <button type="button" class="tab" data-tab="finder"><i data-lucide="hand-helping"></i>For Items You Found <span class="count">{{ as_finder|length }}</span></button>
+</div>
+
+<div class="tab-panel active" data-tab-panel="owner">
+  {% if as_owner %}
+    <div class="grid-2 stagger">
+      {% for m in as_owner %}
+        <a href="{{ url_for('matches.detail', match_id=m['id']) }}" class="card card-hover flex items-center gap-4" style="color:var(--text)">
+          <div class="score-ring {{ m['overall_score']|score_class }}" style="--p:{{ (m['overall_score']*100)|round|int }};--size:78px;flex:none">
+            <span>{{ m['overall_score']|pct }}</span>
+          </div>
+          <div class="flex-1 min-w-0">
+            <div class="flex items-center gap-2 mb-1">
+              <span class="pill pill-{{ m['status'] }}">{{ m['status'] }}</span>
+              <span class="text-xs muted">{{ m['found_category'] }}</span>
+            </div>
+            <h3 class="truncate mb-1">{{ m['found_title'] }}</h3>
+            <div class="text-xs muted truncate">Matches your lost “{{ m['lost_title'] }}” · {{ m['found_location'] or 'Campus' }}</div>
+          </div>
+        </a>
+      {% endfor %}
+    </div>
+  {% else %}
+    <div class="card">{{ empty_state('sparkles', 'No matches for your lost items yet', 'Matches appear automatically when a similar found item is reported.') }}</div>
+  {% endif %}
+</div>
+
+<div class="tab-panel" data-tab-panel="finder">
+  {% if as_finder %}
+    <div class="grid-2 stagger">
+      {% for m in as_finder %}
+        <a href="{{ url_for('matches.detail', match_id=m['id']) }}" class="card card-hover flex items-center gap-4" style="color:var(--text)">
+          <div class="score-ring {{ m['overall_score']|score_class }}" style="--p:{{ (m['overall_score']*100)|round|int }};--size:78px;flex:none">
+            <span>{{ m['overall_score']|pct }}</span>
+          </div>
+          <div class="flex-1 min-w-0">
+            <span class="pill pill-{{ m['status'] }} mb-1">{{ m['status'] }}</span>
+            <h3 class="truncate mb-1">{{ m['lost_title'] }}</h3>
+            <div class="text-xs muted truncate">Matches your found “{{ m['found_title'] }}”</div>
+          </div>
+        </a>
+      {% endfor %}
+    </div>
+  {% else %}
+    <div class="card">{{ empty_state('hand-helping', 'No lost-item matches yet', 'When a student reports losing something resembling an item you found, it appears here.') }}</div>
+  {% endif %}
+</div>
+{% endblock %}

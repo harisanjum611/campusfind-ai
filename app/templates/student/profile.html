@@ -1,0 +1,92 @@
+{% extends "layouts/app_shell.html" %}
+{% block title %}Profile{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div>
+    <div class="eyebrow"><i data-lucide="user-cog"></i>Account</div>
+    <h1>Your Profile</h1>
+    <p>Manage your contact details, profile photo and password.</p>
+  </div>
+</div>
+
+<div class="grid-main-side">
+  <div class="stack">
+    <div class="card">
+      <div class="card-header"><h2><i data-lucide="id-card"></i>Personal Details</h2></div>
+      <form method="post">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <div class="form-row">
+          <div class="form-group">
+            <label for="full_name">Full Name</label>
+            <input id="full_name" name="full_name" type="text" required value="{{ user['full_name'] }}" class="{{ 'is-invalid' if errors.get('full_name') }}">
+            {% if errors.get('full_name') %}<div class="field-error">{{ errors['full_name'] }}</div>{% endif %}
+          </div>
+          <div class="form-group">
+            <label>Email</label>
+            <input type="email" value="{{ user['email'] }}" disabled>
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label for="department">Department</label>
+            <input id="department" name="department" type="text" value="{{ user['department'] or '' }}">
+          </div>
+          <div class="form-group">
+            <label for="phone">Phone</label>
+            <input id="phone" name="phone" type="tel" value="{{ user['phone'] or '' }}" class="{{ 'is-invalid' if errors.get('phone') }}">
+            {% if errors.get('phone') %}<div class="field-error">{{ errors['phone'] }}</div>{% endif %}
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="bio">Bio <span class="label-hint">(optional)</span></label>
+          <textarea id="bio" name="bio" maxlength="500">{{ user['bio'] or '' }}</textarea>
+        </div>
+        <button type="submit" class="btn btn-primary">Save Changes</button>
+      </form>
+    </div>
+
+    <div class="card">
+      <div class="card-header"><h2><i data-lucide="key-round"></i>Change Password</h2></div>
+      <form method="post" action="{{ url_for('student.change_password') }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <div class="form-group"><label for="current_password">Current Password</label><input id="current_password" name="current_password" type="password" required></div>
+        <div class="form-row">
+          <div class="form-group"><label for="new_password">New Password</label><input id="new_password" name="new_password" type="password" required minlength="8"></div>
+          <div class="form-group"><label for="confirm_password">Confirm New Password</label><input id="confirm_password" name="confirm_password" type="password" required></div>
+        </div>
+        <button type="submit" class="btn btn-outline">Update Password</button>
+      </form>
+    </div>
+  </div>
+
+  <div class="stack">
+    <div class="card text-center">
+      <div class="avatar avatar-lg" style="margin:0 auto 1rem">
+        {% if user['avatar_path'] %}<img src="{{ url_for('uploads.avatar', user_id=user['id']) }}" alt="">{% else %}{{ current_user.initials }}{% endif %}
+      </div>
+      <h3 class="mb-1">{{ user['full_name'] }}</h3>
+      <p class="muted text-sm mb-4">{{ user['student_id'] or user['role']|capitalize }}</p>
+      <form method="post" action="{{ url_for('student.avatar') }}" enctype="multipart/form-data" class="stack">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <input type="file" name="avatar" accept="image/jpeg,image/png,image/webp">
+        <div class="flex gap-2 justify-center">
+          <button type="submit" class="btn btn-primary btn-sm">Upload Photo</button>
+          {% if user['avatar_path'] %}
+            <button type="submit" name="remove" value="1" class="btn btn-ghost btn-sm">Remove</button>
+          {% endif %}
+        </div>
+      </form>
+    </div>
+
+    <div class="card">
+      <h3 class="mb-3">Activity Summary</h3>
+      <dl class="kv">
+        <dt><i data-lucide="package"></i>Reports</dt><dd>{{ stats.reports }}</dd>
+        <dt><i data-lucide="check-circle"></i>Returns</dt><dd>{{ stats.returned }}</dd>
+        <dt><i data-lucide="award"></i>Badges</dt><dd>{{ stats.badges }}</dd>
+        <dt><i data-lucide="calendar"></i>Joined</dt><dd>{{ user['created_at']|datefmt }}</dd>
+      </dl>
+    </div>
+  </div>
+</div>
+{% endblock %}

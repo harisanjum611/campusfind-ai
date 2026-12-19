@@ -1,0 +1,143 @@
+{% extends "layouts/app_shell.html" %}
+{% block title %}{{ 'Edit' if item else 'Report' }} {{ item_type|capitalize }} Item{% endblock %}
+{% block head_extra %}
+  <link rel="stylesheet" href="{{ url_for('static', filename='vendor/leaflet/leaflet.css') }}">
+{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div>
+    <div class="eyebrow"><i data-lucide="{{ 'file-plus-2' if item_type == 'lost' else 'hand-helping' }}"></i>{{ item_type|capitalize }} Report</div>
+    <h1>{{ 'Edit' if item else 'Report a' }} {{ item_type|capitalize }} Item</h1>
+    <p>{{ 'Describe what you lost — the AI engine will automatically scan all found reports.' if item_type == 'lost' else 'Describe what you found. Keep one identifying detail private so admins can verify the true owner.' }}</p>
+  </div>
+</div>
+
+<form method="post" enctype="multipart/form-data" class="grid-main-side">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+  <div class="stack">
+    <div class="card">
+      <div class="card-header"><h2><i data-lucide="file-text"></i>Item Details</h2></div>
+      <div class="form-group">
+        <label for="title">Item Title</label>
+        <input id="title" name="title" type="text" required maxlength="120" placeholder="e.g. Black leather bifold wallet" value="{{ form.get('title','') }}" class="{{ 'is-invalid' if errors.get('title') }}">
+        {% if errors.get('title') %}<div class="field-error">{{ errors['title'] }}</div>{% endif %}
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label for="category">Category</label>
+          <select id="category" name="category" required class="{{ 'is-invalid' if errors.get('category') }}">
+            <option value="">Choose category…</option>
+            {% for c in CATEGORIES %}
+              <option value="{{ c.name }}" {{ 'selected' if form.get('category') == c.name }}>{{ c.name }}</option>
+            {% endfor %}
+          </select>
+          {% if errors.get('category') %}<div class="field-error">{{ errors['category'] }}</div>{% endif %}
+        </div>
+        <div class="form-group">
+          <label for="event_date">Date {{ 'Lost' if item_type == 'lost' else 'Found' }}</label>
+          <input id="event_date" name="event_date" type="date" required max="{{ today }}" value="{{ form.get('event_date', today) }}" class="{{ 'is-invalid' if errors.get('event_date') }}">
+          {% if errors.get('event_date') %}<div class="field-error">{{ errors['event_date'] }}</div>{% endif %}
+        </div>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label for="color">Primary Colour <span class="label-hint">(optional)</span></label>
+          <select id="color" name="color">
+            <option value="">Any / Unknown</option>
+            {% for col in colors %}
+              <option value="{{ col }}" {{ 'selected' if (form.get('color') or '')|lower == col }}>{{ col|capitalize }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="brand">Brand / Model <span class="label-hint">(optional)</span></label>
+          <input id="brand" name="brand" type="text" maxlength="60" placeholder="e.g. Samsung, Nike, HydroFlask" value="{{ form.get('brand') or '' }}">
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label for="description">Public Description <span class="char-count" data-char-target="description"></span></label>
+        <textarea id="description" name="description" required maxlength="2000" placeholder="Include visible features, material, size, stickers, or circumstances…" class="{{ 'is-invalid' if errors.get('description') }}">{{ form.get('description','') }}</textarea>
+        {% if errors.get('description') %}<div class="field-error">{{ errors['description'] }}</div>{% endif %}
+      </div>
+
+      {% if item_type == 'found' %}
+        <div class="form-group">
+          <label for="private_details">Hidden Verification Details <span class="label-hint">(admin-only — never shown publicly)</span></label>
+          <textarea id="private_details" name="private_details" maxlength="1000" placeholder="e.g. Contents inside wallet, name on card, lock-screen wallpaper, serial number…">{{ form.get('private_details') or '' }}</textarea>
+          <div class="field-help">Admins compare these notes against a claimant's private answers.</div>
+        </div>
+      {% endif %}
+    </div>
+
+    <div class="card">
+      <div class="card-header"><h2><i data-lucide="map-pin"></i>Campus Location</h2></div>
+      <div class="form-row">
+        <div class="form-group">
+          <label for="location_id">Building / Area</label>
+          <select id="location_id" name="location_id" class="{{ 'is-invalid' if errors.get('location_id') }}">
+            <option value="">Select building…</option>
+            {% for l in locations %}
+              <option value="{{ l['id'] }}" data-lat="{{ l['latitude'] if l['latitude'] is not none else '' }}" data-lng="{{ l['longitude'] if l['longitude'] is not none else '' }}" {{ 'selected' if (form.get('location_id')|string) == (l['id']|string) }}>{{ l['name'] }}</option>
+            {% endfor %}
+          </select>
+          {% if errors.get('location_id') %}<div class="field-error">{{ errors['location_id'] }}</div>{% endif %}
+        </div>
+        <div class="form-group">
+          <label for="location_detail">Exact Spot <span class="label-hint">(optional)</span></label>
+          <input id="location_detail" name="location_detail" type="text" maxlength="200" placeholder="e.g. 2nd floor near printers" value="{{ form.get('location_detail') or '' }}">
+        </div>
+      </div>
+
+      <div class="flex items-center justify-between mb-2">
+        <span class="text-xs muted">Click anywhere on the map to drop or drag an exact pin (optional).</span>
+        <button type="button" id="clear-pin" class="btn btn-ghost btn-sm">Clear pin</button>
+      </div>
+      <div id="picker-map" class="map-box picker"
+           data-map-picker
+           data-center-lat="{{ campus.get('latitude') if campus.get('latitude') is not none else '' }}"
+           data-center-lng="{{ campus.get('longitude') if campus.get('longitude') is not none else '' }}"
+           data-zoom="{{ campus.get('zoom', 17) }}"></div>
+      <input type="hidden" id="latitude" name="latitude" value="{{ form.get('latitude') if form.get('latitude') is not none else '' }}">
+      <input type="hidden" id="longitude" name="longitude" value="{{ form.get('longitude') if form.get('longitude') is not none else '' }}">
+    </div>
+  </div>
+
+  <div class="stack">
+    <div class="card">
+      <div class="card-header"><h2><i data-lucide="image"></i>Item Photo</h2></div>
+      <div class="dropzone" data-dropzone>
+        <input type="file" name="image" accept="image/jpeg,image/png,image/webp">
+        {% if item and item['image_path'] %}
+          <img src="{{ url_for('uploads.item_image', item_id=item['id']) }}" class="dz-preview" data-dz-preview alt="">
+          <div class="hidden" data-dz-placeholder></div>
+        {% else %}
+          <img class="dz-preview hidden" data-dz-preview alt="">
+          <div data-dz-placeholder>
+            <div class="dz-icon"><i data-lucide="upload-cloud"></i></div>
+            <div class="fw-600">Drop a photo or click to browse</div>
+            <div class="text-xs muted mt-1">JPG, PNG or WEBP · max 5 MB · EXIF/GPS stripped</div>
+          </div>
+        {% endif %}
+      </div>
+      {% if errors.get('image') %}<div class="field-error mt-2">{{ errors['image'] }}</div>{% endif %}
+      {% if item and item['image_path'] %}
+        <label class="checkbox mt-3"><input type="checkbox" name="remove_image" value="1"> Remove existing photo</label>
+      {% endif %}
+      <p class="text-xs muted mt-3 mb-0">Photos feed MobileNetV2 visual matching (30% weight). If omitted, matching automatically renormalises across text, category and location.</p>
+    </div>
+
+    <div class="card">
+      <button type="submit" class="btn btn-primary btn-block btn-lg"><i data-lucide="sparkles"></i>{{ 'Save & Re-Analyse' if item else 'Submit & Run AI Matching' }}</button>
+      <a href="{{ url_for('items.browse') }}" class="btn btn-ghost btn-block mt-2">Cancel</a>
+    </div>
+  </div>
+</form>
+{% endblock %}
+{% block scripts %}
+  <script src="{{ url_for('static', filename='vendor/leaflet/leaflet.js') }}"></script>
+  <script src="{{ url_for('static', filename='js/map.js') }}"></script>
+{% endblock %}

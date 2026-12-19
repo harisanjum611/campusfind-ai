@@ -1,0 +1,37 @@
+[
+  {
+    "id": "claim_process",
+    "questions": ["How can I claim my lost item?", "how do I claim an item", "what is the claim process", "how to get my item back", "claim ownership"],
+    "answer": "To claim an item: 1) Open the found item's page (from your AI matches, the map, or Browse). 2) Click **Claim this item**. 3) Answer the private verification questions — describe identifying details only the owner would know (contents, scratches, stickers, lock screen, serial number). These answers are visible only to administrators. 4) An admin reviews your claim and compares it with the finder's hidden notes. 5) You'll get a notification when it's approved or rejected, with instructions for collecting the item from the Lost & Found desk."
+  },
+  {
+    "id": "report_lost",
+    "questions": ["how do I report a lost item", "I want to report something I lost", "where do I submit a lost report"],
+    "answer": "Go to **Report Lost** in the sidebar. Add a clear title, a detailed description (colour, brand, distinctive marks), the category, where and when you lost it, and a photo if you have one (e.g. an older picture of the item). As soon as you submit, the AI engine compares it against all open found reports and notifies you of potential matches."
+  },
+  {
+    "id": "report_found",
+    "questions": ["I found something what should I do", "how do I report a found item", "I found a wallet"],
+    "answer": "Thank you for helping! Use **Report Found** in the sidebar. Describe the item publicly but keep one or two identifying details (e.g. what's inside, serial number) in the **Hidden details** field — only admins see them and use them to verify the real owner. Please hand the item to the Lost & Found desk. You earn 10 points for the report and 50 more when it's returned to its owner."
+  },
+  {
+    "id": "rewards",
+    "questions": ["how do reward points work", "how do I earn points", "what are badges", "rewards"],
+    "answer": "You earn **10 points** for each found-item report, **50 points** when an item you found is successfully returned, and **10 points** when an admin verifies a helpful contribution. Points unlock badges such as First Finder, Good Samaritan and Campus Hero. See **Rewards** in the sidebar for your history."
+  },
+  {
+    "id": "matching",
+    "questions": ["how does the AI matching work", "what is the match percentage", "how are matches calculated"],
+    "answer": "Each report is converted into a semantic text embedding (Sentence Transformers) and, if it has a photo, a visual embedding (MobileNetV2). Lost and found reports are compared with cosine similarity and combined as 45% text, 30% image, 15% category and 10% location. If a factor is missing (for example no photo), its weight is redistributed over the remaining factors. Matches are suggestions — ownership is always verified by an admin."
+  },
+  {
+    "id": "collect",
+    "questions": ["where do I collect my item", "where is the lost and found office", "pickup location"],
+    "answer": "Approved items are collected from the Lost & Found desk (Administration Building, unless your admin specifies otherwise in the approval notification). Bring your student ID — the admin will mark the item as returned when you collect it."
+  },
+  {
+    "id": "privacy",
+    "questions": ["who can see my claim answers", "is my information private", "privacy"],
+    "answer": "Your claim verification answers and a finder's hidden details are visible only to administrators. Other students only see the public description of an item. Uploaded photos are re-encoded and stripped of GPS/EXIF metadata."
+  }
+]

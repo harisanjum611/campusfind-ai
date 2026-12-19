@@ -1,0 +1,47 @@
+{% extends "layouts/app_shell.html" %}
+{% from "components/macros.html" import pager %}
+{% block title %}Review AI Matches{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div><div class="eyebrow"><i data-lucide="sparkles"></i>AI Matching Engine</div><h1>Review AI Matches</h1><p>{{ total }} match{{ 'es' if total != 1 }} above {{ (threshold*100)|round|int }}% threshold.</p></div>
+  <form method="post" action="{{ url_for('admin.rebuild') }}" data-confirm="Recompute embeddings and matches for every report?">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <button type="submit" class="btn btn-primary"><i data-lucide="refresh-cw"></i>Rebuild All Embeddings</button>
+  </form>
+</div>
+
+<form method="get" class="card filters">
+  <select name="status"><option value="">All statuses</option><option value="suggested" {{ 'selected' if filters.status == 'suggested' }}>Suggested</option><option value="confirmed" {{ 'selected' if filters.status == 'confirmed' }}>Confirmed</option><option value="dismissed" {{ 'selected' if filters.status == 'dismissed' }}>Dismissed</option></select>
+  <select name="min"><option value="0">Any score</option><option value="60" {{ 'selected' if filters.min == 60 }}>60%+</option><option value="75" {{ 'selected' if filters.min == 75 }}>75%+</option></select>
+  <button type="submit" class="btn btn-primary">Filter</button>
+</form>
+
+<div class="card card-flush">
+  <div class="table-wrap">
+    <table class="table">
+      <thead><tr><th>Lost Item</th><th>Found Item</th><th>Overall</th><th>Factors</th><th>Status</th><th></th></tr></thead>
+      <tbody>
+        {% for m in matches %}
+          <tr>
+            <td><a href="{{ url_for('items.detail', item_id=m['lost_item_id']) }}" class="fw-600">{{ m['lost_title'] }}</a><div class="text-xs muted">{{ m['lost_user_name'] }}</div></td>
+            <td><a href="{{ url_for('items.detail', item_id=m['found_item_id']) }}" class="fw-600">{{ m['found_title'] }}</a><div class="text-xs muted">{{ m['found_user_name'] }}</div></td>
+            <td><span class="score-badge {{ m['overall_score']|score_class }}">{{ m['overall_score']|pct }}</span></td>
+            <td class="text-xs muted">T {{ m['text_score']|pct }} · I {{ m['image_score']|pct }} · C {{ m['category_score']|pct }} · L {{ m['location_score']|pct }}</td>
+            <td><span class="pill pill-{{ m['status'] }}">{{ m['status'] }}</span></td>
+            <td class="text-right nowrap">
+              <a href="{{ url_for('matches.detail', match_id=m['id']) }}" class="btn btn-ghost btn-sm">Compare</a>
+              {% if m['status'] != 'confirmed' %}
+                <form method="post" action="{{ url_for('admin.match_action', match_id=m['id'], action='confirm') }}" style="display:inline"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button type="submit" class="btn btn-primary btn-sm">Confirm</button></form>
+              {% endif %}
+              {% if m['status'] != 'dismissed' %}
+                <form method="post" action="{{ url_for('admin.match_action', match_id=m['id'], action='dismiss') }}" style="display:inline"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button type="submit" class="btn btn-ghost btn-sm">Dismiss</button></form>
+              {% endif %}
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{{ pager('admin.matches', page, pages, filters) }}
+{% endblock %}

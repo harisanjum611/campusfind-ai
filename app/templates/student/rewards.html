@@ -1,0 +1,85 @@
+{% extends "layouts/app_shell.html" %}
+{% block title %}Rewards &amp; Badges{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div>
+    <div class="eyebrow"><i data-lucide="award"></i>Campus Rewards</div>
+    <h1>Points, Badges &amp; History</h1>
+    <p>Earn points by reporting found items and helping return belongings to their owners.</p>
+  </div>
+</div>
+
+<div class="grid-3 mb-6">
+  <div class="card card-glow">
+    <div class="text-sm muted">Your Balance</div>
+    <div style="font-family:var(--font-display);font-size:2.6rem;font-weight:800;color:var(--accent)">{{ points }} <span class="text-lg">pts</span></div>
+    {% if milestone.target %}
+      <div class="progress mt-3 mb-2"><span data-width="{{ milestone.progress }}%"></span></div>
+      <div class="text-xs muted">{{ milestone.remaining }} points to {{ milestone.target }}-pt milestone</div>
+    {% else %}
+      <div class="text-xs mt-2" style="color:var(--accent)">Top tier reached!</div>
+    {% endif %}
+  </div>
+
+  <div class="card">
+    <h3 class="mb-2">How to Earn Points</h3>
+    <ul class="stack text-sm" style="list-style:none;padding:0;margin:0">
+      <li class="flex justify-between"><span>Report a found item</span><strong style="color:var(--accent)">+{{ rules.found_report }} pts</strong></li>
+      <li class="flex justify-between"><span>Item successfully returned</span><strong style="color:var(--accent)">+{{ rules.item_returned }} pts</strong></li>
+      <li class="flex justify-between"><span>Verified helpful contribution</span><strong style="color:var(--accent)">+{{ rules.helpful_contribution }} pts</strong></li>
+    </ul>
+  </div>
+
+  <div class="card">
+    <h3 class="mb-2">Campus Leaderboard</h3>
+    {% if leaderboard %}
+      <div class="list">
+        {% for u in leaderboard[:4] %}
+          <div class="list-row" style="padding:.45rem 0">
+            <span class="fw-700 muted" style="width:20px">#{{ loop.index }}</span>
+            <span class="grow text-sm fw-600 truncate">{{ u['full_name'] }}</span>
+            <span class="pill pill-found">{{ u['total_points'] }} pts</span>
+          </div>
+        {% endfor %}
+      </div>
+    {% else %}<p class="muted text-sm mb-0">No points awarded yet.</p>{% endif %}
+  </div>
+</div>
+
+<div class="card mb-6">
+  <div class="card-header"><h2><i data-lucide="medal"></i>Achievement Badges</h2></div>
+  <div class="badge-grid">
+    {% for b in badges %}
+      <div class="achievement {{ 'earned' if b.earned }}">
+        <div class="medal"><i data-lucide="{{ b.icon }}"></i></div>
+        <h4>{{ b.name }}</h4>
+        <p>{{ b.description }}</p>
+        {% if b.earned %}<div class="text-xs mt-2" style="color:var(--accent)">Earned {{ b.awarded_at|datefmt }}</div>{% endif %}
+      </div>
+    {% endfor %}
+  </div>
+</div>
+
+<div class="card">
+  <div class="card-header"><h2><i data-lucide="history"></i>Reward History</h2></div>
+  {% if history %}
+    <div class="table-wrap">
+      <table class="table">
+        <thead><tr><th>Date</th><th>Reason</th><th>Details</th><th class="text-right">Points</th></tr></thead>
+        <tbody>
+          {% for r in history %}
+            <tr>
+              <td class="nowrap text-sm muted">{{ r['created_at']|datefmt }}</td>
+              <td><span class="pill pill-neutral">{{ reason_labels.get(r['reason'], r['reason']) }}</span></td>
+              <td class="text-sm">{{ r['item_title'] or r['note'] or '—' }}</td>
+              <td class="text-right fw-700" style="color:{{ 'var(--accent)' if r['points'] > 0 else '#f87171' }}">{{ '%+d'|format(r['points']) }}</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    <p class="muted text-sm mb-0">No reward transactions yet. Report a found item to earn your first 10 points!</p>
+  {% endif %}
+</div>
+{% endblock %}

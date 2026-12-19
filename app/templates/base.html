@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="csrf-token" content="{{ csrf_token() }}">
+  <title>{% block title %}{{ APP_NAME }}{% endblock %} · {{ APP_NAME }}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/core.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/components.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/pages.css') }}">
+  {% block head_extra %}{% endblock %}
+</head>
+<body>
+  {% block layout %}{% endblock %}
+
+  <!-- Flash toasts -->
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+      <div id="toasts" class="toasts">
+        {% for cat, msg in messages %}
+          <div class="toast {{ cat }}">
+            <i data-lucide="{{ {'success':'check-circle-2','error':'alert-circle','warning':'alert-triangle','reward':'award'}.get(cat,'info') }}"></i>
+            <div class="flex-1">{{ msg }}</div>
+            <button class="toast-close" aria-label="Dismiss"><i data-lucide="x"></i></button>
+          </div>
+        {% endfor %}
+      </div>
+    {% endif %}
+  {% endwith %}
+
+  <!-- Confirm modal -->
+  <div id="confirm-modal" class="modal" role="dialog" aria-modal="true">
+    <div class="modal-dialog">
+      <h3><i data-lucide="alert-triangle" style="color:#fbbf24"></i><span data-confirm-title>Confirm action</span></h3>
+      <p class="muted mt-2 mb-6" data-confirm-msg></p>
+      <div class="flex justify-end gap-2">
+        <button type="button" class="btn btn-ghost" data-confirm-cancel>Cancel</button>
+        <button type="button" class="btn btn-danger" data-confirm-ok>Confirm</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="{{ url_for('static', filename='vendor/lucide/lucide.min.js') }}"></script>
+  <script src="{{ url_for('static', filename='js/core.js') }}"></script>
+  <script src="{{ url_for('static', filename='js/features.js') }}"></script>
+  {% block scripts %}{% endblock %}
+</body>
+</html>

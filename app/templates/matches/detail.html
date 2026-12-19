@@ -1,0 +1,54 @@
+{% extends "layouts/app_shell.html" %}
+{% from "components/macros.html" import factor_bar %}
+{% block title %}Match Comparison{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div>
+    <div class="eyebrow"><i data-lucide="sparkles"></i>AI Match #{{ match['id'] }}</div>
+    <h1>Side-by-Side Comparison</h1>
+    <p>Score computed from {{ components.keys()|map('capitalize')|join(' · ') }}.</p>
+  </div>
+  <div class="flex gap-2">
+    {% if is_owner and match['found_status'] in ('open','matched') %}
+      {% if pending_claim %}
+        <a href="{{ url_for('claims.my_claims') }}" class="btn btn-outline">Claim Pending</a>
+      {% else %}
+        <a href="{{ url_for('claims.submit', item_id=match['found_item_id'], match=match['id']) }}" class="btn btn-primary"><i data-lucide="shield-check"></i>Claim Found Item</a>
+      {% endif %}
+      <form method="post" action="{{ url_for('matches.dismiss', match_id=match['id']) }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <button type="submit" class="btn btn-ghost">Not my item</button>
+      </form>
+    {% endif %}
+  </div>
+</div>
+
+<div class="card mb-6 flex items-center gap-6 flex-wrap">
+  <div class="score-ring {{ match['overall_score']|score_class }}" style="--p:{{ (match['overall_score']*100)|round|int }};--size:120px;flex:none">
+    <div class="text-center"><span>{{ match['overall_score']|pct }}</span><small>Overall</small></div>
+  </div>
+  <div class="flex-1" style="min-width:260px">
+    {{ factor_bar('type', 'Text AI', match['text_score'], components.get('text', weights['text'])) }}
+    {{ factor_bar('image', 'Vision AI', match['image_score'], components.get('image', weights['image'])) }}
+    {{ factor_bar('tag', 'Category', match['category_score'], components.get('category', weights['category'])) }}
+    {{ factor_bar('map-pin', 'Location', match['location_score'], components.get('location', weights['location'])) }}
+  </div>
+</div>
+
+<div class="match-compare">
+  <div class="card">
+    <div class="card-header"><h3><span class="pill pill-lost">LOST</span>{{ match['lost_title'] }}</h3></div>
+    {% if match['lost_image'] %}<img src="{{ url_for('uploads.item_image', item_id=match['lost_item_id']) }}" style="height:200px;width:100%;object-fit:cover;border-radius:12px;margin-bottom:1rem" alt="">{% endif %}
+    <p class="text-sm">{{ match['lost_description'] }}</p>
+    <div class="text-xs muted">{{ match['lost_category'] }} · {{ match['lost_location'] or 'Campus' }} · {{ match['lost_date'] }}</div>
+    <a href="{{ url_for('items.detail', item_id=match['lost_item_id']) }}" class="btn btn-outline btn-sm mt-3">Open Report</a>
+  </div>
+  <div class="card">
+    <div class="card-header"><h3><span class="pill pill-found">FOUND</span>{{ match['found_title'] }}</h3></div>
+    {% if match['found_image'] %}<img src="{{ url_for('uploads.item_image', item_id=match['found_item_id']) }}" style="height:200px;width:100%;object-fit:cover;border-radius:12px;margin-bottom:1rem" alt="">{% endif %}
+    <p class="text-sm">{{ match['found_description'] }}</p>
+    <div class="text-xs muted">{{ match['found_category'] }} · {{ match['found_location'] or 'Campus' }} · {{ match['found_date'] }}</div>
+    <a href="{{ url_for('items.detail', item_id=match['found_item_id']) }}" class="btn btn-outline btn-sm mt-3">Open Report</a>
+  </div>
+</div>
+{% endblock %}

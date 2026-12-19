@@ -1,0 +1,54 @@
+{% extends "layouts/app_shell.html" %}
+{% from "components/macros.html" import pager %}
+{% block title %}Manage Reports{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div><div class="eyebrow"><i data-lucide="package"></i>Moderation</div><h1>All Lost &amp; Found Reports</h1><p>{{ total }} report{{ 's' if total != 1 }}.</p></div>
+</div>
+
+<form method="get" class="card filters">
+  <div class="input-icon"><i data-lucide="search"></i><input type="search" name="q" value="{{ filters.q }}" placeholder="Search title, description, location…"></div>
+  <select name="type"><option value="">All types</option><option value="lost" {{ 'selected' if filters.type == 'lost' }}>Lost</option><option value="found" {{ 'selected' if filters.type == 'found' }}>Found</option></select>
+  <select name="status"><option value="">All statuses</option>{% for s in statuses %}<option value="{{ s }}" {{ 'selected' if filters.status == s }}>{{ s }}</option>{% endfor %}</select>
+  <select name="category"><option value="">All categories</option>{% for c in CATEGORIES %}<option value="{{ c.name }}" {{ 'selected' if filters.category == c.name }}>{{ c.name }}</option>{% endfor %}</select>
+  <button type="submit" class="btn btn-primary">Filter</button>
+</form>
+
+<div class="card card-flush">
+  <div class="table-wrap">
+    <table class="table">
+      <thead><tr><th>Item</th><th>Type</th><th>Reporter</th><th>Location</th><th>Status</th><th></th></tr></thead>
+      <tbody>
+        {% for i in items %}
+          <tr>
+            <td><a href="{{ url_for('items.detail', item_id=i['id']) }}" class="fw-600">{{ i['title'] }}</a><div class="text-xs muted">{{ i['category'] }} · {{ i['event_date'] }}</div></td>
+            <td><span class="pill pill-{{ i['type'] }}">{{ i['type'] }}</span></td>
+            <td class="text-sm">{{ i['reporter_name'] }}</td>
+            <td class="text-sm">{{ i['location_name'] or 'Pinned' }}</td>
+            <td>
+              <form method="post" action="{{ url_for('admin.item_status', item_id=i['id']) }}" class="flex gap-1 items-center">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <select name="status" style="width:auto;padding:.3rem 2rem .3rem .6rem;font-size:.8rem">
+                  {% for s in statuses %}<option value="{{ s }}" {{ 'selected' if i['status'] == s }}>{{ s }}</option>{% endfor %}
+                </select>
+                <button type="submit" class="btn btn-ghost btn-sm">Save</button>
+              </form>
+            </td>
+            <td class="text-right nowrap">
+              <form method="post" action="{{ url_for('admin.item_rematch', item_id=i['id']) }}" style="display:inline">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <button type="submit" class="btn btn-outline btn-sm" title="Re-run AI matching"><i data-lucide="sparkles"></i></button>
+              </form>
+              <form method="post" action="{{ url_for('admin.item_delete', item_id=i['id']) }}" style="display:inline" data-confirm="Remove this report?">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <button type="submit" class="btn btn-danger btn-sm"><i data-lucide="trash-2"></i></button>
+              </form>
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{{ pager('admin.items', page, pages, filters) }}
+{% endblock %}

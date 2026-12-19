@@ -1,0 +1,45 @@
+{% extends "layouts/app_shell.html" %}
+{% from "components/macros.html" import empty_state %}
+{% block title %}My Claims{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div>
+    <div class="eyebrow"><i data-lucide="shield-check"></i>Verification Status</div>
+    <h1>My Ownership Claims</h1>
+    <p>Track admin verification and pickup status for your claims.</p>
+  </div>
+</div>
+
+{% if claims %}
+  <div class="stack">
+    {% for c in claims %}
+      <div class="card flex items-center justify-between gap-4 flex-wrap">
+        <div class="flex items-center gap-4 min-w-0 flex-1">
+          <div class="thumb" style="width:56px;height:56px;border-radius:14px;background:var(--surface-3);display:grid;place-items:center;overflow:hidden;flex:none">
+            {% if c['item_image'] %}<img src="{{ url_for('uploads.item_image', item_id=c['found_item_id']) }}" style="width:100%;height:100%;object-fit:cover" alt="">
+            {% else %}<i data-lucide="{{ category_icon(c['item_category']) }}"></i>{% endif %}
+          </div>
+          <div class="min-w-0">
+            <div class="flex items-center gap-2 mb-1">
+              <span class="pill pill-{{ c['status'] }}">{{ c['status'] }}</span>
+              <span class="text-xs muted">Submitted {{ c['created_at']|timeago }}</span>
+            </div>
+            <a href="{{ url_for('items.detail', item_id=c['found_item_id']) }}" class="fw-700 truncate" style="display:block;color:var(--text)">{{ c['item_title'] }}</a>
+            {% if c['status'] == 'approved' %}
+              <div class="text-xs mt-1" style="color:var(--accent)">Verified! Collect from the Lost &amp; Found desk with your student ID.</div>
+            {% endif %}
+          </div>
+        </div>
+        {% if c['status'] == 'pending' %}
+          <form method="post" action="{{ url_for('claims.cancel', claim_id=c['id']) }}" data-confirm="Cancel this pending claim?">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <button type="submit" class="btn btn-ghost btn-sm">Cancel</button>
+          </form>
+        {% endif %}
+      </div>
+    {% endfor %}
+  </div>
+{% else %}
+  <div class="card">{{ empty_state('shield-check', 'No claims yet', 'Browse found items or check your AI matches to claim a lost belonging.', 'Browse Found Items', url_for('items.browse', type='found')) }}</div>
+{% endif %}
+{% endblock %}

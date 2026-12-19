@@ -1,0 +1,32 @@
+{% extends "layouts/app_shell.html" %}
+{% block title %}Analytics{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div>
+    <div class="eyebrow"><i data-lucide="bar-chart-3"></i>System Analytics</div>
+    <h1>Analytics &amp; Statistics</h1>
+    <p>Live metrics queried directly from SQLite and rendered with Chart.js.</p>
+  </div>
+</div>
+
+<div class="grid-4 stagger mb-6">
+  <div class="card stat-card"><div class="stat-icon"><i data-lucide="users"></i></div><div class="stat-value">{{ kpis.students }}</div><div class="stat-label">Students</div></div>
+  <div class="card stat-card tone-amber"><div class="stat-icon"><i data-lucide="package"></i></div><div class="stat-value">{{ kpis.lost + kpis.found }}</div><div class="stat-label">Total Reports</div><div class="stat-foot">{{ kpis.lost }} lost · {{ kpis.found }} found</div></div>
+  <div class="card stat-card"><div class="stat-icon"><i data-lucide="percent"></i></div><div class="stat-value">{{ kpis.recovery_rate }}%</div><div class="stat-label">Recovery Rate</div><div class="stat-foot">{{ kpis.recovered }} returned</div></div>
+  <div class="card stat-card tone-violet"><div class="stat-icon"><i data-lucide="award"></i></div><div class="stat-value">{{ kpis.points_awarded }}</div><div class="stat-label">Points Awarded</div></div>
+</div>
+
+<div class="grid-2 mb-6">
+  <div class="card"><div class="card-header"><h3><i data-lucide="trending-up"></i>Daily Lost vs Found (30d)</h3></div><div class="chart-wrap"><canvas id="chart-daily"></canvas></div></div>
+  <div class="card"><div class="card-header"><h3><i data-lucide="pie-chart"></i>Item Status Breakdown</h3></div><div class="chart-wrap"><canvas id="chart-statuses"></canvas></div></div>
+</div>
+
+<div class="grid-3">
+  <div class="card"><div class="card-header"><h3><i data-lucide="tag"></i>Common Lost Categories</h3></div><div class="chart-wrap"><canvas id="chart-categories"></canvas></div></div>
+  <div class="card"><div class="card-header"><h3><i data-lucide="map-pin"></i>Top Campus Locations</h3></div><div class="chart-wrap"><canvas id="chart-locations"></canvas></div></div>
+  <div class="card"><div class="card-header"><h3><i data-lucide="sparkles"></i>Match Score Distribution</h3></div><div class="chart-wrap"><canvas id="chart-scores"></canvas></div></div>
+</div>
+{% endblock %}
+{% block scripts %}
+  <script src="{{ url_for('static', filename='vendor/chartjs/chart.umd.min.js') }}"></script>
+{% endblock %}

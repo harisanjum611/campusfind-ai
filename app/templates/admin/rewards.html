@@ -1,0 +1,64 @@
+{% extends "layouts/app_shell.html" %}
+{% block title %}Manage Rewards{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div><div class="eyebrow"><i data-lucide="award"></i>Incentives</div><h1>Reward Points &amp; Ledger</h1><p>{{ total }} total points awarded across campus.</p></div>
+</div>
+
+<div class="grid-2 mb-6">
+  <div class="card">
+    <div class="card-header"><h3><i data-lucide="plus-circle"></i>Award / Adjust Points</h3></div>
+    <form method="post" class="stack">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <div class="form-group">
+        <label for="user_id">Student</label>
+        <select id="user_id" name="user_id" required>
+          <option value="">Select student…</option>
+          {% for s in students %}<option value="{{ s['id'] }}">{{ s['full_name'] }} ({{ s['total_points'] }} pts)</option>{% endfor %}
+        </select>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label for="kind">Action</label>
+          <select id="kind" name="kind">
+            <option value="helpful">Verified helpful contribution (+{{ rules.helpful_contribution }} pts)</option>
+            <option value="adjust">Manual adjustment</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="points">Points <span class="label-hint">(for adjustment)</span></label>
+          <input id="points" name="points" type="number" min="-500" max="500" value="10">
+        </div>
+      </div>
+      <div class="form-group"><label for="note">Reason / Note</label><input id="note" name="note" type="text" required maxlength="200" placeholder="e.g. Assisted security with lost laptop"></div>
+      <button type="submit" class="btn btn-primary">Apply Reward</button>
+    </form>
+  </div>
+
+  <div class="card">
+    <div class="card-header"><h3><i data-lucide="trophy"></i>Top Students</h3></div>
+    {% for u in leaderboard %}
+      <div class="list-row"><span class="fw-700 muted" style="width:24px">#{{ loop.index }}</span><span class="grow fw-600">{{ u['full_name'] }}</span><span class="pill pill-found">{{ u['total_points'] }} pts</span></div>
+    {% else %}<p class="muted text-sm mb-0">No points awarded yet.</p>{% endfor %}
+  </div>
+</div>
+
+<div class="card card-flush">
+  <div class="table-wrap">
+    <table class="table">
+      <thead><tr><th>Date</th><th>Student</th><th>Reason</th><th>Note</th><th class="text-right">Points</th></tr></thead>
+      <tbody>
+        {% for r in ledger %}
+          <tr>
+            <td class="text-sm muted">{{ r['created_at']|datefmt }}</td>
+            <td class="fw-600">{{ r['user_name'] }}</td>
+            <td><span class="pill pill-neutral">{{ reason_labels.get(r['reason'], r['reason']) }}</span></td>
+            <td class="text-sm">{{ r['item_title'] or r['note'] or '—' }}</td>
+            <td class="text-right fw-700" style="color:{{ 'var(--accent)' if r['points'] > 0 else '#f87171' }}">{{ '%+d'|format(r['points']) }}</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

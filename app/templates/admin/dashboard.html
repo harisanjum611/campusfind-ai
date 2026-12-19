@@ -1,0 +1,72 @@
+{% extends "layouts/app_shell.html" %}
+{% block title %}Admin Overview{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div>
+    <div class="eyebrow"><i data-lucide="shield"></i>Administrator Console</div>
+    <h1>CampusFind AI Overview</h1>
+    <p>Monitor lost &amp; found operations, verify ownership claims and review AI matches.</p>
+  </div>
+  <div class="flex gap-2 flex-wrap">
+    <a href="{{ url_for('admin.claims', status='pending') }}" class="btn btn-primary"><i data-lucide="shield-check"></i>Pending Claims ({{ kpis.pending_claims }})</a>
+    <a href="{{ url_for('admin.analytics_page') }}" class="btn btn-outline"><i data-lucide="bar-chart-3"></i>Full Analytics</a>
+  </div>
+</div>
+
+<div class="grid-4 stagger mb-6">
+  <div class="card stat-card"><div class="stat-icon"><i data-lucide="users"></i></div><div class="stat-value">{{ kpis.students }}</div><div class="stat-label">Registered Students</div></div>
+  <div class="card stat-card tone-amber"><div class="stat-icon"><i data-lucide="search-x"></i></div><div class="stat-value">{{ kpis.lost }}</div><div class="stat-label">Lost Reports</div><div class="stat-foot">{{ kpis.found }} found reports</div></div>
+  <div class="card stat-card"><div class="stat-icon"><i data-lucide="check-circle-2"></i></div><div class="stat-value">{{ kpis.recovered }}</div><div class="stat-label">Successful Recoveries</div><div class="stat-foot">{{ kpis.recovery_rate }}% recovery rate</div></div>
+  <div class="card stat-card tone-violet"><div class="stat-icon"><i data-lucide="sparkles"></i></div><div class="stat-value">{{ kpis.matches }}</div><div class="stat-label">AI Matches</div><div class="stat-foot">Avg score {{ kpis.avg_match_score }}%</div></div>
+</div>
+
+<div class="grid-2 mb-6">
+  <div class="card">
+    <div class="card-header"><h3><i data-lucide="trending-up"></i>30-Day Reports Trend</h3><a href="{{ url_for('admin.analytics_page') }}" class="btn btn-ghost btn-sm">Details</a></div>
+    <div class="chart-wrap"><canvas id="chart-daily"></canvas></div>
+  </div>
+  <div class="card">
+    <div class="card-header"><h3><i data-lucide="bar-chart-2"></i>Top Lost Categories</h3></div>
+    <div class="chart-wrap"><canvas id="chart-categories"></canvas></div>
+  </div>
+</div>
+
+<div class="grid-2">
+  <div class="card">
+    <div class="card-header"><h3><i data-lucide="shield-alert"></i>Pending Ownership Claims</h3><a href="{{ url_for('admin.claims') }}" class="btn btn-ghost btn-sm">All claims</a></div>
+    {% if pending_claims %}
+      <div class="list">
+        {% for c in pending_claims %}
+          <a href="{{ url_for('admin.claim_detail', claim_id=c['id']) }}" class="list-row">
+            <div class="grow">
+              <div class="fw-600 truncate">{{ c['item_title'] }}</div>
+              <div class="text-xs muted">Claimant: {{ c['claimant_name'] }} · {{ c['created_at']|timeago }}</div>
+            </div>
+            <span class="btn btn-outline btn-sm">Review</span>
+          </a>
+        {% endfor %}
+      </div>
+    {% else %}<p class="muted text-sm mb-0">No pending claims.</p>{% endif %}
+  </div>
+
+  <div class="card">
+    <div class="card-header"><h3><i data-lucide="activity"></i>Recent Activity</h3></div>
+    {% if activity %}
+      <div class="list">
+        {% for a in activity %}
+          <div class="list-row">
+            <span class="pill pill-{{ a['sub'] }}">{{ a['sub'] }}</span>
+            <div class="grow">
+              <div class="text-sm fw-600 truncate">{{ a['title'] }}</div>
+              <div class="text-xs muted">{{ a['actor'] }} · {{ a['at']|timeago }}</div>
+            </div>
+          </div>
+        {% endfor %}
+      </div>
+    {% else %}<p class="muted text-sm mb-0">No activity recorded yet.</p>{% endif %}
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}
+  <script src="{{ url_for('static', filename='vendor/chartjs/chart.umd.min.js') }}"></script>
+{% endblock %}

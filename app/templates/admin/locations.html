@@ -1,0 +1,75 @@
+{% extends "layouts/app_shell.html" %}
+{% block title %}Campus Locations{% endblock %}
+{% block head_extra %}<link rel="stylesheet" href="{{ url_for('static', filename='vendor/leaflet/leaflet.css') }}">{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div><div class="eyebrow"><i data-lucide="map-pinned"></i>Map Configuration</div><h1>Campus Centre &amp; Locations</h1><p>Configure your university's coordinates without hardcoding them. Click the map to pick coordinates.</p></div>
+</div>
+
+<div class="grid-2 mb-6">
+  <div class="card">
+    <div class="card-header"><h3><i data-lucide="compass"></i>Campus Map Centre</h3></div>
+    <form method="post" class="stack">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <input type="hidden" name="action" value="campus">
+      <div class="form-row">
+        <div class="form-group"><label for="c_name">Campus Name</label><input id="c_name" name="name" type="text" value="{{ campus.get('name','Main Campus') }}"></div>
+        <div class="form-group"><label for="c_zoom">Default Zoom</label><input id="c_zoom" name="zoom" type="number" min="3" max="20" value="{{ campus.get('zoom', 17) }}"></div>
+      </div>
+      <div class="form-row">
+        <div class="form-group"><label for="latitude">Latitude</label><input id="latitude" name="latitude" type="text" placeholder="Click map or enter lat" value="{{ campus.get('latitude') if campus.get('latitude') is not none else '' }}"></div>
+        <div class="form-group"><label for="longitude">Longitude</label><input id="longitude" name="longitude" type="text" placeholder="Click map or enter lng" value="{{ campus.get('longitude') if campus.get('longitude') is not none else '' }}"></div>
+      </div>
+      <div id="admin-loc-map" class="map-box picker" data-map-picker data-center-lat="{{ campus.get('latitude') if campus.get('latitude') is not none else '' }}" data-center-lng="{{ campus.get('longitude') if campus.get('longitude') is not none else '' }}" data-zoom="{{ campus.get('zoom', 17) }}"></div>
+      <button type="submit" class="btn btn-primary">Save Campus Centre</button>
+    </form>
+  </div>
+
+  <div class="card">
+    <div class="card-header"><h3><i data-lucide="plus-circle"></i>Add Campus Building</h3></div>
+    <form method="post" class="stack">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <div class="form-row">
+        <div class="form-group"><label for="l_name">Building Name</label><input id="l_name" name="name" type="text" required placeholder="e.g. Engineering Block"></div>
+        <div class="form-group"><label for="l_kind">Kind</label><select id="l_kind" name="kind">{% for k in kinds %}<option value="{{ k }}">{{ k|capitalize }}</option>{% endfor %}</select></div>
+      </div>
+      <div class="form-row">
+        <div class="form-group"><label for="l_lat">Latitude <span class="label-hint">(optional)</span></label><input id="l_lat" name="latitude" type="text"></div>
+        <div class="form-group"><label for="l_lng">Longitude <span class="label-hint">(optional)</span></label><input id="l_lng" name="longitude" type="text"></div>
+      </div>
+      <div class="form-group"><label for="l_desc">Description</label><input id="l_desc" name="description" type="text" maxlength="300"></div>
+      <button type="submit" class="btn btn-primary">Add Location</button>
+    </form>
+  </div>
+</div>
+
+<div class="card card-flush">
+  <div class="table-wrap">
+    <table class="table">
+      <thead><tr><th>Name</th><th>Kind</th><th>Coordinates</th><th>Reports</th><th></th></tr></thead>
+      <tbody>
+        {% for l in locations %}
+          <tr>
+            <td><div class="fw-600">{{ l['name'] }}</div><div class="text-xs muted">{{ l['description'] or '' }}</div></td>
+            <td><span class="pill pill-neutral">{{ l['kind'] }}</span></td>
+            <td class="mono text-xs">{{ ('%.5f, %.5f'|format(l['latitude'], l['longitude'])) if l['latitude'] is not none else 'Not set' }}</td>
+            <td>{{ l['item_count'] }}</td>
+            <td class="text-right">
+              <form method="post" data-confirm="Delete {{ l['name'] }}?" style="display:inline">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <input type="hidden" name="action" value="delete">
+                <input type="hidden" name="location_id" value="{{ l['id'] }}">
+                <button type="submit" class="btn btn-danger btn-sm"><i data-lucide="trash-2"></i></button>
+              </form>
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}
+  <script src="{{ url_for('static', filename='vendor/leaflet/leaflet.js') }}"></script>
+  <script src="{{ url_for('static', filename='js/map.js') }}"></script>
+{% endblock %}

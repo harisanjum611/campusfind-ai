@@ -1,0 +1,40 @@
+{
+  "categories": [
+    {"name": "Phone", "icon": "smartphone", "synonyms": ["phone", "mobile", "smartphone", "iphone", "cellphone", "cell phone", "android", "samsung galaxy", "mobiles", "phones"]},
+    {"name": "Laptop", "icon": "laptop", "synonyms": ["laptop", "notebook computer", "macbook", "chromebook", "laptops"]},
+    {"name": "Electronics", "icon": "cpu", "synonyms": ["electronics", "charger", "power bank", "tablet", "ipad", "calculator", "usb", "flash drive", "pendrive", "mouse", "cable", "smartwatch", "camera"]},
+    {"name": "Headphones", "icon": "headphones", "synonyms": ["headphones", "earphones", "earbuds", "airpods", "headset"]},
+    {"name": "Wallet", "icon": "wallet", "synonyms": ["wallet", "purse", "card holder", "money clip", "wallets"]},
+    {"name": "Bag", "icon": "backpack", "synonyms": ["bag", "backpack", "handbag", "tote", "satchel", "laptop bag", "duffel", "bags", "rucksack"]},
+    {"name": "Keys", "icon": "key-round", "synonyms": ["key", "keys", "keychain", "key ring", "car key", "room key"]},
+    {"name": "ID Card", "icon": "id-card", "synonyms": ["id card", "student card", "identity card", "id", "access card", "badge", "student id"]},
+    {"name": "Documents", "icon": "file-text", "synonyms": ["document", "documents", "certificate", "passport", "papers", "file", "folder", "notes", "assignment"]},
+    {"name": "Books", "icon": "book-open", "synonyms": ["book", "books", "textbook", "notebook", "diary", "journal"]},
+    {"name": "Clothing", "icon": "shirt", "synonyms": ["clothing", "jacket", "hoodie", "sweater", "coat", "scarf", "cap", "hat", "shirt", "gloves", "shoes"]},
+    {"name": "Accessories", "icon": "watch", "synonyms": ["accessory", "accessories", "watch", "belt", "hair clip"]},
+    {"name": "Jewelry", "icon": "gem", "synonyms": ["jewelry", "jewellery", "ring", "necklace", "bracelet", "earring", "earrings", "chain"]},
+    {"name": "Eyewear", "icon": "glasses", "synonyms": ["glasses", "spectacles", "sunglasses", "eyewear", "goggles"]},
+    {"name": "Water Bottle", "icon": "cup-soda", "synonyms": ["water bottle", "bottle", "flask", "tumbler", "thermos"]},
+    {"name": "Umbrella", "icon": "umbrella", "synonyms": ["umbrella", "umbrellas"]},
+    {"name": "Sports Equipment", "icon": "dumbbell", "synonyms": ["ball", "racket", "bat", "sports", "gym", "football", "basketball", "shuttlecock"]},
+    {"name": "Other", "icon": "package", "synonyms": []}
+  ],
+  "related": [
+    ["Phone", "Electronics", 0.5],
+    ["Laptop", "Electronics", 0.5],
+    ["Headphones", "Electronics", 0.5],
+    ["Phone", "Headphones", 0.2],
+    ["Wallet", "Bag", 0.4],
+    ["Wallet", "ID Card", 0.4],
+    ["Wallet", "Accessories", 0.3],
+    ["ID Card", "Documents", 0.4],
+    ["Books", "Documents", 0.4],
+    ["Accessories", "Jewelry", 0.5],
+    ["Accessories", "Eyewear", 0.4],
+    ["Accessories", "Clothing", 0.3],
+    ["Keys", "Accessories", 0.2],
+    ["Laptop", "Bag", 0.2]
+  ],
+  "colors": ["black", "white", "grey", "gray", "silver", "gold", "red", "blue", "navy", "green", "yellow",
+             "orange", "purple", "pink", "brown", "beige", "maroon", "teal", "transparent", "multicolor"]
+}

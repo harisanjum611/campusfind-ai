@@ -1,0 +1,35 @@
+{% extends "layouts/app_shell.html" %}
+{% from "components/macros.html" import pager %}
+{% block title %}Verify Claims{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div><div class="eyebrow"><i data-lucide="shield-check"></i>Ownership Verification</div><h1>Ownership Claims</h1><p>{{ total }} claim{{ 's' if total != 1 }}.</p></div>
+  <div class="segmented">
+    <a href="{{ url_for('admin.claims') }}" class="{{ 'active' if not filters.status }}">All</a>
+    <a href="{{ url_for('admin.claims', status='pending') }}" class="{{ 'active' if filters.status == 'pending' }}">Pending</a>
+    <a href="{{ url_for('admin.claims', status='approved') }}" class="{{ 'active' if filters.status == 'approved' }}">Approved</a>
+    <a href="{{ url_for('admin.claims', status='returned') }}" class="{{ 'active' if filters.status == 'returned' }}">Returned</a>
+  </div>
+</div>
+
+<div class="card card-flush">
+  <div class="table-wrap">
+    <table class="table">
+      <thead><tr><th>Found Item</th><th>Claimant</th><th>Match</th><th>Submitted</th><th>Status</th><th></th></tr></thead>
+      <tbody>
+        {% for c in claims %}
+          <tr>
+            <td class="fw-600">{{ c['item_title'] }}</td>
+            <td><div>{{ c['claimant_name'] }}</div><div class="text-xs muted">{{ c['claimant_student_id'] or c['claimant_email'] }}</div></td>
+            <td>{% if c['match_score'] is not none %}<span class="score-badge {{ c['match_score']|score_class }}">{{ c['match_score']|pct }}</span>{% else %}—{% endif %}</td>
+            <td class="text-sm muted">{{ c['created_at']|timeago }}</td>
+            <td><span class="pill pill-{{ c['status'] }}">{{ c['status'] }}</span></td>
+            <td class="text-right"><a href="{{ url_for('admin.claim_detail', claim_id=c['id']) }}" class="btn btn-primary btn-sm">Verify</a></td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{{ pager('admin.claims', page, pages, filters) }}
+{% endblock %}

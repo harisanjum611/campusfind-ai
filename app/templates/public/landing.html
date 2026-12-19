@@ -1,0 +1,98 @@
+{% extends "layouts/public.html" %}
+{% block title %}AI-Powered University Lost &amp; Found{% endblock %}
+{% block content %}
+<div class="pub-container">
+  <section class="hero">
+    <div>
+      <div class="eyebrow"><i data-lucide="sparkles"></i>AI-Powered University Lost &amp; Found</div>
+      <h1>Lost on campus? <span class="text-gradient">Reunited in seconds.</span></h1>
+      <p class="hero-lead">
+        {{ APP_NAME }} combines semantic text embeddings, computer vision, an interactive campus map and
+        verified ownership claims to help students recover lost belongings faster.
+      </p>
+      <div class="hero-cta">
+        {% if current_user.is_authenticated %}
+          <a href="{{ url_for('items.report', item_type='lost') }}" class="btn btn-primary btn-lg"><i data-lucide="file-plus-2"></i>Report Lost Item</a>
+          <a href="{{ url_for('items.report', item_type='found') }}" class="btn btn-outline btn-lg"><i data-lucide="hand-helping"></i>Report Found Item</a>
+        {% else %}
+          <a href="{{ url_for('auth.register') }}" class="btn btn-primary btn-lg"><i data-lucide="arrow-right"></i>Create Student Account</a>
+          <a href="{{ url_for('auth.login') }}" class="btn btn-outline btn-lg"><i data-lucide="log-in"></i>Sign in</a>
+        {% endif %}
+      </div>
+      <div class="hero-metrics">
+        <div><strong>{{ stats.lost + stats.found }}</strong><span>Items Reported</span></div>
+        <div><strong>{{ stats.recovered }}</strong><span>Items Recovered</span></div>
+        <div><strong>{{ stats.students }}</strong><span>Registered Students</span></div>
+      </div>
+    </div>
+
+    <div class="hero-visual">
+      <div class="match-showcase">
+        <div class="flex items-center justify-between mb-3">
+          <span class="pill pill-found"><i data-lucide="sparkles"></i>Multi-Modal AI Match</span>
+          <span class="score-badge">91% Overall</span>
+        </div>
+        <div class="showcase-pair">
+          <div class="showcase-item">
+            <span class="tag" style="color:#fbbf24">Lost Report</span>
+            <strong>Black Leather Wallet</strong>
+            <span class="text-xs muted">Main Library · 2nd floor</span>
+          </div>
+          <div class="showcase-link"><i data-lucide="link-2" style="width:20px"></i></div>
+          <div class="showcase-item">
+            <span class="tag">Found Report</span>
+            <strong>Dark Bifold Wallet</strong>
+            <span class="text-xs muted">Main Library · Reading Hall</span>
+          </div>
+        </div>
+        <div class="factor"><div class="factor-label"><i data-lucide="type"></i>Text AI</div><div class="bar"><span data-width="92%"></span></div><div class="factor-value">92% <span class="factor-weight">(45%)</span></div></div>
+        <div class="factor"><div class="factor-label"><i data-lucide="image"></i>Vision AI</div><div class="bar"><span data-width="88%"></span></div><div class="factor-value">88% <span class="factor-weight">(30%)</span></div></div>
+        <div class="factor"><div class="factor-label"><i data-lucide="tag"></i>Category</div><div class="bar"><span data-width="100%"></span></div><div class="factor-value">100% <span class="factor-weight">(15%)</span></div></div>
+        <div class="factor"><div class="factor-label"><i data-lucide="map-pin"></i>Location</div><div class="bar"><span data-width="85%"></span></div><div class="factor-value">85% <span class="factor-weight">(10%)</span></div></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="how-it-works" class="section reveal">
+    <div class="section-head">
+      <div class="eyebrow" style="justify-content:center"><i data-lucide="workflow"></i>How it works</div>
+      <h2>From lost report to verified handover</h2>
+      <p class="muted">Four simple steps designed to protect privacy while maximising recovery speed.</p>
+    </div>
+    <div class="grid-4 stagger">
+      <div class="card feature-card"><div class="feature-icon"><i data-lucide="camera"></i></div><h3>1. Report &amp; Upload</h3><p class="muted text-sm mb-0">Describe the item, attach a photo (EXIF/GPS stripped automatically) and pin the campus location.</p></div>
+      <div class="card feature-card"><div class="feature-icon"><i data-lucide="cpu"></i></div><h3>2. AI Matching</h3><p class="muted text-sm mb-0">Sentence Transformers and MobileNetV2 compare every lost and found report in real time.</p></div>
+      <div class="card feature-card"><div class="feature-icon"><i data-lucide="shield-check"></i></div><h3>3. Private Claim</h3><p class="muted text-sm mb-0">Owners answer hidden verification questions that only administrators can inspect.</p></div>
+      <div class="card feature-card"><div class="feature-icon"><i data-lucide="award"></i></div><h3>4. Return &amp; Rewards</h3><p class="muted text-sm mb-0">Finders earn points and achievement badges when items are safely returned.</p></div>
+    </div>
+  </section>
+
+  <section id="ai-engine" class="section reveal">
+    <div class="section-head">
+      <div class="eyebrow" style="justify-content:center"><i data-lucide="brain-circuit"></i>AI Architecture</div>
+      <h2>Weighted multi-modal similarity</h2>
+      <p class="muted">Real cosine similarity on embeddings — missing photos automatically renormalise weights.</p>
+    </div>
+    <div class="grid-2">
+      <div class="card"><div class="card-header"><h3><i data-lucide="type"></i>45% Semantic Text Matching</h3></div><p class="muted mb-0"><strong>all-MiniLM-L6-v2</strong> encodes titles, categories, colours, brands and descriptions into 384-dimensional vectors so “dark bifold purse” matches “black leather wallet”.</p></div>
+      <div class="card"><div class="card-header"><h3><i data-lucide="scan"></i>30% Visual Image Matching</h3></div><p class="muted mb-0"><strong>MobileNetV2 (ImageNet)</strong> extracts 1280-dimensional visual features from uploaded photos, comparing object appearance even when descriptions differ.</p></div>
+    </div>
+  </section>
+
+  <section id="features" class="section reveal">
+    <div class="section-head">
+      <div class="eyebrow" style="justify-content:center"><i data-lucide="layers"></i>Platform Features</div>
+      <h2>Built for a modern university campus</h2>
+    </div>
+    <div class="grid-3 stagger">
+      <div class="card feature-card"><div class="feature-icon"><i data-lucide="map"></i></div><h3>Interactive Campus Map</h3><p class="muted text-sm mb-0">Leaflet + OpenStreetMap view with building markers, category filters and one-click pin dropping.</p></div>
+      <div class="card feature-card"><div class="feature-icon"><i data-lucide="bot"></i></div><h3>AI Campus Assistant</h3><p class="muted text-sm mb-0">Natural-language chatbot grounded directly in the SQLite database — zero fabricated results.</p></div>
+      <div class="card feature-card"><div class="feature-icon"><i data-lucide="bell-ring"></i></div><h3>Instant Notifications</h3><p class="muted text-sm mb-0">Live polling bell alerts students on AI matches, claim decisions, returns and admin announcements.</p></div>
+    </div>
+  </section>
+</div>
+<footer class="footer pub-container">
+  <span>{{ APP_NAME }} · AI-Powered University Lost &amp; Found</span>
+  <span>{{ UNIVERSITY_NAME }} · {{ current_year }}</span>
+</footer>
+{% endblock %}

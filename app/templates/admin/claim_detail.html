@@ -1,0 +1,55 @@
+{% extends "layouts/app_shell.html" %}
+{% block title %}Verify Claim #{{ claim['id'] }}{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div>
+    <div class="flex items-center gap-2 mb-2"><span class="pill pill-{{ claim['status'] }}">{{ claim['status'] }}</span><span class="text-xs muted">Claim #{{ claim['id'] }}</span></div>
+    <h1>Verify Ownership: {{ claim['item_title'] }}</h1>
+    <p>Claimant: {{ claim['claimant_name'] }} ({{ claim['claimant_student_id'] or claim['claimant_email'] }})</p>
+  </div>
+</div>
+
+<div class="grid-2 mb-6">
+  <div class="card">
+    <div class="card-header"><h3><i data-lucide="lock"></i>Claimant's Private Answers</h3></div>
+    <dl class="stack text-sm" style="margin:0">
+      <div><dt class="muted fw-600">Identifying details</dt><dd class="pre-line" style="margin:4px 0 0">{{ claim['identifying_details'] }}</dd></div>
+      {% if claim['unique_marks'] %}<div><dt class="muted fw-600">Marks / stickers</dt><dd class="pre-line" style="margin:4px 0 0">{{ claim['unique_marks'] }}</dd></div>{% endif %}
+      {% if claim['contents_description'] %}<div><dt class="muted fw-600">Contents</dt><dd class="pre-line" style="margin:4px 0 0">{{ claim['contents_description'] }}</dd></div>{% endif %}
+      {% if claim['proof_note'] %}<div><dt class="muted fw-600">Proof note</dt><dd style="margin:4px 0 0">{{ claim['proof_note'] }}</dd></div>{% endif %}
+    </dl>
+  </div>
+
+  <div class="card">
+    <div class="card-header"><h3><i data-lucide="eye-off"></i>Finder's Hidden Details &amp; Item</h3></div>
+    {% if item['image_path'] %}<img src="{{ url_for('uploads.item_image', item_id=item['id']) }}" style="height:160px;width:100%;object-fit:cover;border-radius:12px;margin-bottom:1rem" alt="">{% endif %}
+    <div class="alert alert-private mb-3">
+      <i data-lucide="lock"></i>
+      <div class="text-sm"><strong>Finder's private notes:</strong><div class="mt-1 pre-line">{{ claim['finder_private_details'] or 'No hidden notes provided by finder.' }}</div></div>
+    </div>
+    <p class="text-sm muted mb-0">{{ claim['item_description'] }}</p>
+  </div>
+</div>
+
+{% if claim['status'] in ('pending', 'approved') %}
+  <div class="card">
+    <div class="card-header"><h3><i data-lucide="gavel"></i>Decision</h3></div>
+    <form method="post" class="stack">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <div class="form-group">
+        <label for="notes">Admin Notes / Pickup Instructions <span class="label-hint">(shared with claimant)</span></label>
+        <input id="notes" name="notes" type="text" maxlength="500" placeholder="e.g. Bring your student ID to Admin Building Room 104">
+      </div>
+      <div class="flex gap-2 flex-wrap">
+        {% if claim['status'] == 'pending' %}
+          <button type="submit" formaction="{{ url_for('admin.claim_action', claim_id=claim['id'], action='approve') }}" class="btn btn-primary"><i data-lucide="check"></i>Approve Claim</button>
+          <button type="submit" formaction="{{ url_for('admin.claim_action', claim_id=claim['id'], action='reject') }}" class="btn btn-danger"><i data-lucide="x"></i>Reject Claim</button>
+        {% elif claim['status'] == 'approved' %}
+          <button type="submit" formaction="{{ url_for('admin.claim_action', claim_id=claim['id'], action='returned') }}" class="btn btn-primary"><i data-lucide="package-check"></i>Mark Item Returned (+50 pts to finder)</button>
+          <button type="submit" formaction="{{ url_for('admin.claim_action', claim_id=claim['id'], action='reject') }}" class="btn btn-danger">Revoke / Reject</button>
+        {% endif %}
+      </div>
+    </form>
+  </div>
+{% endif %}
+{% endblock %}

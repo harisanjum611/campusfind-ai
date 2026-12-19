@@ -1,0 +1,20 @@
+{
+  "_comment": "Campus map configuration. Coordinates are intentionally null: set your real campus centre and building coordinates here, or place them visually in Admin -> Campus Locations (click on the map). Nothing here is an invented real-world coordinate.",
+  "campus_name": "Main Campus",
+  "center": {"latitude": null, "longitude": null},
+  "zoom": 17,
+  "locations": [
+    {"name": "Main Library", "kind": "library", "latitude": null, "longitude": null, "description": "Central library and reading halls"},
+    {"name": "Student Center", "kind": "other", "latitude": null, "longitude": null, "description": "Student activities and lounge"},
+    {"name": "Main Cafeteria", "kind": "cafeteria", "latitude": null, "longitude": null, "description": "Primary dining hall"},
+    {"name": "Engineering Block", "kind": "academic", "latitude": null, "longitude": null, "description": "Engineering departments and labs"},
+    {"name": "Science Block", "kind": "academic", "latitude": null, "longitude": null, "description": "Science departments and labs"},
+    {"name": "Business School", "kind": "academic", "latitude": null, "longitude": null, "description": "Business and management faculty"},
+    {"name": "Administration Building", "kind": "admin", "latitude": null, "longitude": null, "description": "Registrar, finance and lost & found desk"},
+    {"name": "Sports Complex", "kind": "sports", "latitude": null, "longitude": null, "description": "Gym, courts and pool"},
+    {"name": "Boys Hostel", "kind": "hostel", "latitude": null, "longitude": null, "description": "Male residence halls"},
+    {"name": "Girls Hostel", "kind": "hostel", "latitude": null, "longitude": null, "description": "Female residence halls"},
+    {"name": "Main Parking", "kind": "parking", "latitude": null, "longitude": null, "description": "Main vehicle parking area"},
+    {"name": "Central Lawn", "kind": "outdoor", "latitude": null, "longitude": null, "description": "Open green area"}
+  ]
+}

@@ -1,0 +1,101 @@
+{% extends "layouts/app_shell.html" %}
+{% from "components/macros.html" import item_card, empty_state %}
+{% block title %}Dashboard{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div>
+    <div class="eyebrow"><i data-lucide="sparkles"></i>Student Workspace</div>
+    <h1>Welcome back, {{ current_user.first_name }}</h1>
+    <p>Track your lost &amp; found reports, AI matches, claims and reward points.</p>
+  </div>
+  <div class="flex gap-2 flex-wrap">
+    <a href="{{ url_for('items.report', item_type='lost') }}" class="btn btn-outline"><i data-lucide="file-plus-2"></i>Report Lost</a>
+    <a href="{{ url_for('items.report', item_type='found') }}" class="btn btn-primary"><i data-lucide="hand-helping"></i>Report Found</a>
+  </div>
+</div>
+
+<div class="grid-4 stagger mb-6">
+  <div class="card stat-card tone-amber"><div class="stat-icon"><i data-lucide="search-x"></i></div><div class="stat-value">{{ stats.lost }}</div><div class="stat-label">Lost Reports</div></div>
+  <div class="card stat-card"><div class="stat-icon"><i data-lucide="package-check"></i></div><div class="stat-value">{{ stats.found }}</div><div class="stat-label">Found Reports</div></div>
+  <div class="card stat-card tone-violet"><div class="stat-icon"><i data-lucide="sparkles"></i></div><div class="stat-value">{{ stats.matches }}</div><div class="stat-label">Active AI Matches</div></div>
+  <div class="card stat-card"><div class="stat-icon"><i data-lucide="trophy"></i></div><div class="stat-value">{{ stats.points }}</div><div class="stat-label">Reward Points</div>
+    {% if milestone.target %}<div class="stat-foot">{{ milestone.remaining }} pts to {{ milestone.target }}</div>{% endif %}
+  </div>
+</div>
+
+<div class="grid-main-side">
+  <div class="stack">
+    <div class="card">
+      <div class="card-header">
+        <h2><i data-lucide="sparkles"></i>Top AI Matches for Your Lost Items</h2>
+        <a href="{{ url_for('matches.index') }}" class="btn btn-ghost btn-sm">View all</a>
+      </div>
+      {% if top_matches %}
+        <div class="list">
+          {% for m in top_matches %}
+            <a href="{{ url_for('matches.detail', match_id=m['id']) }}" class="list-row">
+              <div class="thumb">
+                {% if m['found_image'] %}<img src="{{ url_for('uploads.item_image', item_id=m['found_item_id']) }}" alt="">
+                {% else %}<i data-lucide="{{ category_icon(m['found_category']) }}"></i>{% endif %}
+              </div>
+              <div class="grow">
+                <div class="fw-600 truncate">{{ m['found_title'] }}</div>
+                <div class="text-xs muted">Matches your lost “{{ m['lost_title'] }}” · {{ m['found_location'] or 'Campus' }}</div>
+              </div>
+              <span class="score-badge {{ m['overall_score']|score_class }}">{{ m['overall_score']|pct }}</span>
+            </a>
+          {% endfor %}
+        </div>
+      {% else %}
+        {{ empty_state('sparkles', 'No matches yet', 'When a found report resembles one of your lost items, the AI engine will list it here.', 'Report Lost Item', url_for('items.report', item_type='lost')) }}
+      {% endif %}
+    </div>
+
+    <div>
+      <div class="flex items-center justify-between mb-3">
+        <h2 class="mb-0">Recently Found on Campus</h2>
+        <a href="{{ url_for('items.browse', type='found') }}" class="btn btn-ghost btn-sm">Browse all</a>
+      </div>
+      {% if recent_found %}
+        <div class="items-grid">{{ "" }}
+          {% for item in recent_found %}{{ item_card(item) }}{% endfor %}
+        </div>
+      {% else %}
+        <div class="card">{{ empty_state('package', 'No open found items', 'Found reports submitted by students appear here.') }}</div>
+      {% endif %}
+    </div>
+  </div>
+
+  <div class="stack">
+    <div class="card">
+      <div class="card-header">
+        <h3><i data-lucide="shield-check"></i>Recent Claims</h3>
+        <a href="{{ url_for('claims.my_claims') }}" class="btn btn-ghost btn-sm">All</a>
+      </div>
+      {% if claims %}
+        <div class="list">
+          {% for c in claims %}
+            <div class="list-row">
+              <div class="grow">
+                <div class="fw-600 text-sm truncate">{{ c['item_title'] }}</div>
+                <div class="text-xs muted">{{ c['created_at']|timeago }}</div>
+              </div>
+              <span class="pill pill-{{ c['status'] }}">{{ c['status'] }}</span>
+            </div>
+          {% endfor %}
+        </div>
+      {% else %}
+        <p class="muted text-sm mb-0">You haven't submitted any ownership claims yet.</p>
+      {% endif %}
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <h3><i data-lucide="bot"></i>AI Campus Assistant</h3>
+      </div>
+      <p class="muted text-sm">Ask natural-language questions to search the database or learn how claiming works.</p>
+      <a href="{{ url_for('assistant.index') }}" class="btn btn-primary btn-block"><i data-lucide="message-square"></i>Open Assistant</a>
+    </div>
+  </div>
+</div>
+{% endblock %}

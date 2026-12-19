@@ -1,0 +1,59 @@
+{% extends "layouts/app_shell.html" %}
+{% block title %}Claim Item{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div>
+    <div class="eyebrow"><i data-lucide="shield-check"></i>Ownership Verification</div>
+    <h1>Submit Ownership Claim</h1>
+    <p>Provide private identifying details for “{{ item['title'] }}”. Only administrators can read your answers.</p>
+  </div>
+</div>
+
+<div class="grid-main-side">
+  <div class="card">
+    <div class="alert alert-private mb-4">
+      <i data-lucide="lock"></i>
+      <div class="text-sm">Your answers are encrypted in transit and stored privately. Other students and the finder will never see them.</div>
+    </div>
+
+    <form method="post">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      {% if match_id %}<input type="hidden" name="match" value="{{ match_id }}">{% endif %}
+
+      <div class="form-group">
+        <label for="identifying_details">Specific Identifying Details <span class="label-hint">(required, min 20 chars)</span></label>
+        <textarea id="identifying_details" name="identifying_details" required minlength="20" maxlength="2000" placeholder="Describe details not visible in the public listing — serial/IMEI, lock screen wallpaper, cards inside, engravings…" class="{{ 'is-invalid' if errors.get('identifying_details') }}">{{ form.get('identifying_details','') }}</textarea>
+        {% if errors.get('identifying_details') %}<div class="field-error">{{ errors['identifying_details'] }}</div>{% endif %}
+      </div>
+
+      <div class="form-group">
+        <label for="unique_marks">Scratches, Stickers or Marks <span class="label-hint">(optional)</span></label>
+        <textarea id="unique_marks" name="unique_marks" maxlength="1000" style="min-height:80px" placeholder="Any dents, stickers, keychain, or wear marks…">{{ form.get('unique_marks','') }}</textarea>
+      </div>
+
+      <div class="form-group">
+        <label for="contents_description">Contents / Accessories <span class="label-hint">(optional)</span></label>
+        <textarea id="contents_description" name="contents_description" maxlength="1000" style="min-height:80px" placeholder="e.g. What was inside the bag or wallet…">{{ form.get('contents_description','') }}</textarea>
+      </div>
+
+      <div class="form-group">
+        <label for="proof_note">Additional Proof Note <span class="label-hint">(optional)</span></label>
+        <input id="proof_note" name="proof_note" type="text" maxlength="1000" placeholder="e.g. I can show the original box/receipt at pickup" value="{{ form.get('proof_note','') }}">
+      </div>
+
+      <div class="flex gap-2">
+        <button type="submit" class="btn btn-primary btn-lg"><i data-lucide="send"></i>Submit Private Claim</button>
+        <a href="{{ url_for('items.detail', item_id=item['id']) }}" class="btn btn-ghost btn-lg">Cancel</a>
+      </div>
+    </form>
+  </div>
+
+  <div class="card">
+    <div class="card-header"><h3><i data-lucide="package"></i>Found Item</h3></div>
+    {% if item['image_path'] %}<img src="{{ url_for('uploads.item_image', item_id=item['id']) }}" style="height:180px;width:100%;object-fit:cover;border-radius:12px;margin-bottom:1rem" alt="">{% endif %}
+    <h3>{{ item['title'] }}</h3>
+    <p class="text-sm muted">{{ item['description'] }}</p>
+    <div class="text-xs muted">{{ item['category'] }} · {{ item['location_name'] or 'Campus' }} · {{ item['event_date'] }}</div>
+  </div>
+</div>
+{% endblock %}

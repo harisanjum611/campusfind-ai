@@ -1,0 +1,45 @@
+{% extends "layouts/app_shell.html" %}
+{% block title %}AI Campus Assistant{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div>
+    <div class="eyebrow"><i data-lucide="bot"></i>Retrieval-Based Assistant</div>
+    <h1>AI Campus Assistant</h1>
+    <p>Ask natural-language questions — answers search real SQLite reports and never fabricate matches.</p>
+  </div>
+</div>
+
+<div class="chat-layout">
+  <aside class="card chat-history">
+    <button type="button" id="new-chat" class="btn btn-primary btn-block"><i data-lucide="plus"></i>New Conversation</button>
+    <div id="conv-list" class="chat-history-list">
+      {% for c in conversations %}
+        <button type="button" class="chat-conv-btn" data-conv="{{ c['id'] }}">
+          <span class="truncate">{{ c['title'] }}</span>
+          <span class="del" data-del-conv="{{ c['id'] }}" title="Delete"><i data-lucide="trash-2" style="width:14px"></i></span>
+        </button>
+      {% endfor %}
+    </div>
+  </aside>
+
+  <section class="card chat-main">
+    <div id="chat-messages" class="chat-messages">
+      <div id="chat-welcome" class="empty" style="margin:auto">
+        <div class="empty-icon"><i data-lucide="bot"></i></div>
+        <h3>How can I help you today?</h3>
+        <p class="text-sm mb-4">Try asking about a lost item, browsing found reports, or learning the claim process:</p>
+        <div class="chips justify-center">
+          {% for s in suggestions %}
+            <button type="button" class="chip" data-suggest="{{ s }}">{{ s }}</button>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+
+    <form id="chat-form" class="chat-composer">
+      <input id="chat-input" type="text" maxlength="500" autocomplete="off" placeholder="Ask e.g. 'I lost my black wallet near the library'…">
+      <button type="submit" class="btn btn-primary"><i data-lucide="send"></i>Send</button>
+    </form>
+  </section>
+</div>
+{% endblock %}

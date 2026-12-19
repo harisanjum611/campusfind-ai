@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block layout %}
+<nav class="pub-nav">
+  <a href="{{ url_for('public.landing') }}" class="flex items-center gap-3" style="color:var(--text)">
+    <div class="brand-mark"><i data-lucide="scan-search"></i></div>
+    <div class="brand-name">CampusFind <span>AI</span></div>
+  </a>
+  <div class="pub-nav-links">
+    <a href="{{ url_for('public.landing') }}#how-it-works">How it works</a>
+    <a href="{{ url_for('public.landing') }}#ai-engine">AI Matching</a>
+    <a href="{{ url_for('public.landing') }}#features">Features</a>
+  </div>
+  <div class="flex items-center gap-2">
+    <button type="button" class="btn btn-ghost btn-icon" data-theme-toggle aria-label="Toggle theme"><i data-lucide="sun"></i></button>
+    {% if current_user.is_authenticated %}
+      <a href="{{ url_for('admin.dashboard') if current_user.is_admin else url_for('student.dashboard') }}" class="btn btn-primary btn-sm">Open Dashboard</a>
+    {% else %}
+      <a href="{{ url_for('auth.login') }}" class="btn btn-ghost btn-sm">Sign in</a>
+      <a href="{{ url_for('auth.register') }}" class="btn btn-primary btn-sm">Get Started</a>
+    {% endif %}
+  </div>
+</nav>
+<main>{% block content %}{% endblock %}</main>
+{% endblock %}

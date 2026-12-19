@@ -1,0 +1,107 @@
+/* ==========================================================================
+   CampusFind AI — Page-specific layouts (landing, auth, map, assistant, detail)
+   ========================================================================== */
+
+/* ---------- Public navbar & landing ---------- */
+.pub-nav {
+  position: sticky; top: 0; z-index: 40; display: flex; align-items: center; justify-content: space-between;
+  gap: 1rem; padding: 1rem clamp(1rem, 4vw, 3rem);
+  background: color-mix(in srgb, var(--bg) 80%, transparent); backdrop-filter: blur(16px);
+  border-bottom: 1px solid var(--border);
+}
+.pub-nav-links { display: flex; align-items: center; gap: 1.5rem; }
+.pub-nav-links a { color: var(--text-2); font-weight: 500; font-size: .92rem; }
+.pub-nav-links a:hover { color: var(--accent); }
+.pub-container { max-width: 1220px; margin: 0 auto; padding: 0 clamp(1rem, 4vw, 2.5rem); }
+
+.hero {
+  position: relative; padding: clamp(3rem, 7vw, 5.5rem) 0 clamp(2.5rem, 5vw, 4rem);
+  display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, .95fr); gap: 3rem; align-items: center;
+}
+.hero h1 { font-size: clamp(2.2rem, 4.4vw, 3.45rem); line-height: 1.08; letter-spacing: -.035em; margin-bottom: 1rem; }
+.hero-lead { font-size: 1.1rem; color: var(--text-2); max-width: 56ch; margin-bottom: 1.75rem; }
+.hero-cta { display: flex; flex-wrap: wrap; gap: .85rem; margin-bottom: 2rem; }
+.hero-metrics { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; padding-top: 1.5rem; border-top: 1px solid var(--border); }
+.hero-metrics strong { font-family: var(--font-display); font-size: 1.65rem; display: block; color: var(--accent); }
+.hero-metrics span { font-size: .8rem; color: var(--muted); }
+
+/* Interactive AI match preview card on landing */
+.hero-visual { position: relative; }
+.match-showcase {
+  background: var(--surface); border: 1px solid var(--border-strong); border-radius: var(--radius-xl);
+  padding: 1.5rem; box-shadow: var(--shadow-lg), var(--glow);
+}
+.showcase-pair { display: grid; grid-template-columns: 1fr auto 1fr; gap: .75rem; align-items: center; margin-bottom: 1.25rem; }
+.showcase-item { padding: .85rem; border-radius: 14px; background: var(--surface-2); border: 1px solid var(--border); }
+.showcase-item .tag { font-size: .7rem; text-transform: uppercase; letter-spacing: .08em; font-weight: 700; color: var(--accent); }
+.showcase-item strong { display: block; font-size: .95rem; margin: .2rem 0; }
+.showcase-link { width: 42px; height: 42px; border-radius: 50%; display: grid; place-items: center; background: var(--neon); color: var(--emerald-950); font-weight: 800; box-shadow: 0 0 24px rgba(57, 255, 136, .55); }
+
+.section { padding: clamp(2.5rem, 6vw, 4.5rem) 0; }
+.section-head { text-align: center; max-width: 640px; margin: 0 auto 2.5rem; }
+.section-head h2 { font-size: clamp(1.6rem, 3vw, 2.25rem); margin-bottom: .5rem; }
+.feature-card { padding: 1.5rem; height: 100%; }
+.feature-icon { width: 48px; height: 48px; border-radius: 14px; display: grid; place-items: center; background: var(--neon-soft); color: var(--accent); margin-bottom: 1rem; }
+.feature-icon svg { width: 24px; height: 24px; }
+
+/* ---------- Auth pages ---------- */
+.auth-wrap { min-height: calc(100vh - 76px); display: grid; place-items: center; padding: 2rem 1rem; }
+.auth-card { width: min(480px, 100%); padding: 2rem; }
+.auth-card.wide { width: min(560px, 100%); }
+.auth-head { text-align: center; margin-bottom: 1.5rem; }
+.auth-head .brand-mark { margin: 0 auto .9rem; width: 48px; height: 48px; }
+
+/* ---------- Item detail & Match comparison ---------- */
+.detail-grid { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 1.5rem; align-items: start; }
+.detail-photo { border-radius: var(--radius-lg); overflow: hidden; border: 1px solid var(--border); background: var(--surface-2); aspect-ratio: 4 / 3; display: grid; place-items: center; }
+.detail-photo img { width: 100%; height: 100%; object-fit: contain; background: rgba(0, 0, 0, .2); }
+.match-compare { display: grid; grid-template-columns: 1fr 1fr; gap: 1.25rem; }
+
+/* ---------- Map ---------- */
+.map-box { height: 520px; border-radius: var(--radius-lg); overflow: hidden; border: 1px solid var(--border); background: var(--surface-2); z-index: 1; }
+.map-box.picker { height: 340px; }
+.map-layout { display: grid; grid-template-columns: minmax(0, 1fr) 330px; gap: 1.25rem; align-items: start; }
+.map-sidebar { max-height: 520px; overflow-y: auto; }
+.leaflet-popup-content-wrapper, .leaflet-popup-tip { background: var(--surface-solid) !important; color: var(--text) !important; border: 1px solid var(--border-strong); box-shadow: var(--shadow-lg) !important; }
+.leaflet-popup-content { margin: 12px 14px !important; font-family: var(--font-body); }
+.map-pin { width: 30px; height: 30px; border-radius: 50% 50% 50% 0; transform: rotate(-45deg); display: grid; place-items: center; border: 2px solid #fff; box-shadow: 0 4px 12px rgba(0,0,0,.45); }
+.map-pin.lost { background: #f59e0b; color: #1c1917; }
+.map-pin.found { background: #10b981; color: #022c22; }
+.map-pin.loc { background: #064e3b; color: #39ff88; border-radius: 10px; transform: none; width: 28px; height: 28px; }
+.map-pin span { transform: rotate(45deg); font-weight: 800; font-size: 12px; }
+.map-pin.loc span { transform: none; }
+
+/* ---------- AI Campus Assistant ---------- */
+.chat-layout { display: grid; grid-template-columns: 270px minmax(0, 1fr); gap: 1.25rem; height: calc(100vh - var(--topbar-h) - 6rem); min-height: 520px; }
+.chat-history { display: flex; flex-direction: column; overflow: hidden; padding: 1rem; }
+.chat-history-list { flex: 1; overflow-y: auto; margin-top: .75rem; display: flex; flex-direction: column; gap: .35rem; }
+.chat-conv-btn { display: flex; align-items: center; justify-content: space-between; gap: .4rem; width: 100%; padding: .55rem .7rem; border-radius: 10px; border: 1px solid transparent; background: none; color: var(--text-2); font: 500 .85rem var(--font-body); cursor: pointer; text-align: left; }
+.chat-conv-btn:hover, .chat-conv-btn.active { background: var(--surface-2); border-color: var(--border); color: var(--text); }
+.chat-conv-btn .del { opacity: 0; color: var(--muted); padding: 2px; }
+.chat-conv-btn:hover .del { opacity: 1; }
+.chat-main { display: flex; flex-direction: column; overflow: hidden; padding: 0; }
+.chat-messages { flex: 1; overflow-y: auto; padding: 1.25rem; display: flex; flex-direction: column; gap: 1rem; }
+.msg { display: flex; gap: .75rem; max-width: 82%; animation: fadeUp .25s var(--ease); }
+.msg.user { align-self: flex-end; flex-direction: row-reverse; }
+.msg-bubble { padding: .85rem 1.05rem; border-radius: 16px; background: var(--surface-2); border: 1px solid var(--border); font-size: .93rem; line-height: 1.55; }
+.msg.user .msg-bubble { background: linear-gradient(135deg, var(--emerald-600), var(--emerald-500)); color: #fff; border-color: transparent; }
+.msg-bubble p:last-child { margin-bottom: 0; }
+.msg-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: .65rem; margin-top: .75rem; }
+.msg-card { display: flex; gap: .65rem; padding: .6rem; border-radius: 12px; background: var(--surface-solid); border: 1px solid var(--border); color: var(--text); align-items: center; }
+.msg-card:hover { border-color: var(--accent); color: var(--text); }
+.msg-card img, .msg-card .ph { width: 46px; height: 46px; border-radius: 9px; object-fit: cover; flex: none; background: var(--surface-3); display: grid; place-items: center; color: var(--accent); }
+.chat-composer { padding: .9rem 1.1rem; border-top: 1px solid var(--border); display: flex; gap: .65rem; align-items: center; background: var(--surface-solid); }
+.chat-composer input { flex: 1; border-radius: 999px; }
+.typing { display: inline-flex; gap: 5px; padding: .4rem .2rem; }
+.typing span { width: 8px; height: 8px; border-radius: 50%; background: var(--accent); animation: typing 1.2s infinite ease-in-out; }
+.typing span:nth-child(2) { animation-delay: .15s; } .typing span:nth-child(3) { animation-delay: .3s; }
+
+/* ---------- Charts ---------- */
+.chart-wrap { position: relative; height: 280px; }
+
+@media (max-width: 1024px) {
+  .hero { grid-template-columns: 1fr; }
+  .detail-grid, .match-compare, .map-layout, .chat-layout { grid-template-columns: 1fr; height: auto; }
+  .chat-main { min-height: 480px; }
+  .pub-nav-links { display: none; }
+}

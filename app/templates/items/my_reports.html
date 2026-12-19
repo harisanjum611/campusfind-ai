@@ -1,0 +1,23 @@
+{% extends "layouts/app_shell.html" %}
+{% from "components/macros.html" import item_card, empty_state %}
+{% block title %}My Reports{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div>
+    <div class="eyebrow"><i data-lucide="folder-kanban"></i>Your Submissions</div>
+    <h1>My Lost &amp; Found Reports</h1>
+    <p>{{ total }} report{{ 's' if total != 1 }} submitted.</p>
+  </div>
+  <div class="segmented">
+    <a href="{{ url_for('items.my_reports') }}" class="{{ 'active' if not active_type }}">All</a>
+    <a href="{{ url_for('items.my_reports', type='lost') }}" class="{{ 'active' if active_type == 'lost' }}">Lost</a>
+    <a href="{{ url_for('items.my_reports', type='found') }}" class="{{ 'active' if active_type == 'found' }}">Found</a>
+  </div>
+</div>
+
+{% if items %}
+  <div class="items-grid stagger">{% for item in items %}{{ item_card(item) }}{% endfor %}</div>
+{% else %}
+  <div class="card">{{ empty_state('folder-open', 'No reports yet', 'Submit a lost or found report to get started.', 'Report Lost Item', url_for('items.report', item_type='lost')) }}</div>
+{% endif %}
+{% endblock %}

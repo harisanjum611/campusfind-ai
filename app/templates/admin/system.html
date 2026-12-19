@@ -1,0 +1,36 @@
+{% extends "layouts/app_shell.html" %}
+{% block title %}AI Engine Status{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div><div class="eyebrow"><i data-lucide="cpu"></i>System Health</div><h1>AI Engine &amp; Configuration</h1><p>Live model status, scoring weights and calibration bounds.</p></div>
+  <form method="post" action="{{ url_for('admin.rebuild') }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <button type="submit" class="btn btn-primary"><i data-lucide="refresh-cw"></i>Rebuild All Embeddings</button>
+  </form>
+</div>
+
+<div class="grid-2 mb-6">
+  <div class="card">
+    <div class="card-header"><h3><i data-lucide="type"></i>Text AI — Sentence Transformers</h3><span class="pill {{ 'pill-found' if ai_status.text.state == 'ready' else 'pill-pending' }}">{{ ai_status.text.state }}</span></div>
+    <p class="text-sm mb-1">Model: <code>{{ text_model }}</code> (384-d cosine embeddings)</p>
+    <p class="text-xs muted mb-0">{% if ai_status.text.load_seconds %}Loaded in {{ ai_status.text.load_seconds }}s{% else %}{{ ai_status.text.detail or 'Loads on first report or search' }}{% endif %}</p>
+  </div>
+  <div class="card">
+    <div class="card-header"><h3><i data-lucide="image"></i>Vision AI — MobileNetV2</h3><span class="pill {{ 'pill-found' if ai_status.image.state == 'ready' else 'pill-pending' }}">{{ ai_status.image.state }}</span></div>
+    <p class="text-sm mb-1">Model: <code>MobileNetV2 (ImageNet, avg-pool)</code> (1280-d features)</p>
+    <p class="text-xs muted mb-0">{% if ai_status.image.load_seconds %}Loaded in {{ ai_status.image.load_seconds }}s{% else %}{{ ai_status.image.detail or 'Loads on first photo upload' }}{% endif %}</p>
+  </div>
+</div>
+
+<div class="card">
+  <div class="card-header"><h3><i data-lucide="sliders"></i>Scoring Formula &amp; Calibration</h3></div>
+  <dl class="kv">
+    <dt>Weights</dt><dd>Text {{ (weights.text*100)|int }}% · Image {{ (weights.image*100)|int }}% · Category {{ (weights.category*100)|int }}% · Location {{ (weights.location*100)|int }}%</dd>
+    <dt>Threshold</dt><dd>{{ (threshold*100)|int }}% (notifications at {{ (notify_threshold*100)|int }}%)</dd>
+    <dt>Location Decay</dt><dd>{{ decay }} m</dd>
+    <dt>Text Calibration</dt><dd>[{{ calibration.text.floor }}, {{ calibration.text.ceiling }}]</dd>
+    <dt>Image Calibration</dt><dd>[{{ calibration.image.floor }}, {{ calibration.image.ceiling }}]</dd>
+    <dt>Assistant Mode</dt><dd>{{ 'Retrieval + External LLM' if llm else 'Retrieval-based (template responder, LLM-ready)' }} · {{ conversations }} conversations</dd>
+  </dl>
+</div>
+{% endblock %}

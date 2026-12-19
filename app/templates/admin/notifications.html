@@ -1,0 +1,38 @@
+{% extends "layouts/app_shell.html" %}
+{% block title %}Broadcast Notifications{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div><div class="eyebrow"><i data-lucide="megaphone"></i>Communications</div><h1>Send Campus Notification</h1><p>Send important updates to all students or an individual student.</p></div>
+</div>
+
+<div class="grid-2">
+  <div class="card">
+    <div class="card-header"><h3><i data-lucide="send"></i>Compose Update</h3></div>
+    <form method="post" class="stack">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <div class="form-group">
+        <label for="target">Recipients</label>
+        <select id="target" name="target"><option value="students">All active students</option><option value="user">Specific student</option></select>
+      </div>
+      <div class="form-group">
+        <label for="user_id">Specific Student <span class="label-hint">(if selected above)</span></label>
+        <select id="user_id" name="user_id"><option value="">Choose…</option>{% for s in students %}<option value="{{ s['id'] }}">{{ s['full_name'] }} ({{ s['email'] }})</option>{% endfor %}</select>
+      </div>
+      <div class="form-group"><label for="title">Title</label><input id="title" name="title" type="text" required maxlength="150" placeholder="e.g. Lost & Found Office Hours"></div>
+      <div class="form-group"><label for="message">Message</label><textarea id="message" name="message" required maxlength="1000"></textarea></div>
+      <button type="submit" class="btn btn-primary">Send Notification</button>
+    </form>
+  </div>
+
+  <div class="card">
+    <div class="card-header"><h3><i data-lucide="history"></i>Recent Broadcasts</h3></div>
+    {% for h in history %}
+      <div class="list-row" style="flex-direction:column;align-items:stretch;gap:.25rem">
+        <div class="flex justify-between"><strong>{{ h['title'] }}</strong><span class="text-xs muted">{{ h['created_at']|timeago }}</span></div>
+        <div class="text-sm muted">{{ h['message'] }}</div>
+        <div class="text-xs muted">Delivered to {{ h['recipients'] }} · Read by {{ h['read_count'] }}</div>
+      </div>
+    {% else %}<p class="muted text-sm mb-0">No broadcasts sent yet.</p>{% endfor %}
+  </div>
+</div>
+{% endblock %}

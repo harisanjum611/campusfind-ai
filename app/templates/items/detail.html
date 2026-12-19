@@ -1,0 +1,95 @@
+{% extends "layouts/app_shell.html" %}
+{% block title %}{{ item['title'] }}{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div>
+    <div class="flex items-center gap-2 mb-2">
+      <span class="pill pill-{{ item['type'] }}">{{ item['type']|upper }}</span>
+      <span class="pill pill-{{ item['status'] }}">{{ item['status'] }}</span>
+      <span class="text-xs muted">#{{ item['id'] }} · {{ item['created_at']|timeago }}</span>
+    </div>
+    <h1>{{ item['title'] }}</h1>
+  </div>
+  <div class="flex gap-2 flex-wrap">
+    {% if claimable %}
+      {% if my_pending_claim %}
+        <a href="{{ url_for('claims.my_claims') }}" class="btn btn-outline"><i data-lucide="clock"></i>Claim Pending</a>
+      {% else %}
+        <a href="{{ url_for('claims.submit', item_id=item['id'], match=match_id_for_claim) if match_id_for_claim else url_for('claims.submit', item_id=item['id']) }}" class="btn btn-primary"><i data-lucide="shield-check"></i>Claim This Item</a>
+      {% endif %}
+    {% endif %}
+    {% if is_owner or current_user.is_admin %}
+      {% if item['status'] not in ('claimed', 'returned') %}
+        <a href="{{ url_for('items.edit', item_id=item['id']) }}" class="btn btn-outline"><i data-lucide="pencil"></i>Edit</a>
+      {% endif %}
+      {% if item['status'] in ('open', 'matched', 'closed') %}
+        <form method="post" action="{{ url_for('items.close', item_id=item['id']) }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <button type="submit" class="btn btn-ghost">{{ 'Reopen' if item['status'] == 'closed' else 'Close Report' }}</button>
+        </form>
+      {% endif %}
+      <form method="post" action="{{ url_for('items.delete', item_id=item['id']) }}" data-confirm="Delete this report permanently?">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <button type="submit" class="btn btn-danger"><i data-lucide="trash-2"></i>Delete</button>
+      </form>
+    {% endif %}
+  </div>
+</div>
+
+<div class="detail-grid">
+  <div class="stack">
+    <div class="detail-photo">
+      {% if item['image_path'] %}
+        <img src="{{ url_for('uploads.item_image', item_id=item['id']) }}" alt="{{ item['title'] }}">
+      {% else %}
+        <div class="text-center muted"><i data-lucide="{{ category_icon(item['category']) }}" style="width:72px;height:72px;margin:0 auto .5rem;color:var(--accent)"></i><div>No photo uploaded</div></div>
+      {% endif %}
+    </div>
+
+    <div class="card">
+      <div class="card-header"><h2><i data-lucide="align-left"></i>Description</h2></div>
+      <p class="pre-line mb-0">{{ item['description'] }}</p>
+      {% if private_details %}
+        <div class="alert alert-private mt-4">
+          <i data-lucide="lock"></i>
+          <div><strong>Hidden Verification Details (visible only to finder &amp; admins)</strong><div class="text-sm mt-1 pre-line">{{ private_details }}</div></div>
+        </div>
+      {% endif %}
+    </div>
+  </div>
+
+  <div class="stack">
+    <div class="card">
+      <div class="card-header"><h2><i data-lucide="info"></i>Item Summary</h2></div>
+      <dl class="kv">
+        <dt><i data-lucide="tag"></i>Category</dt><dd>{{ item['category'] }}</dd>
+        <dt><i data-lucide="palette"></i>Colour</dt><dd>{{ item['color']|capitalize if item['color'] else '—' }}</dd>
+        <dt><i data-lucide="bookmark"></i>Brand</dt><dd>{{ item['brand'] or '—' }}</dd>
+        <dt><i data-lucide="map-pin"></i>Location</dt><dd>{{ item['location_name'] or 'Pinned on map' }}{% if item['location_detail'] %} · {{ item['location_detail'] }}{% endif %}</dd>
+        <dt><i data-lucide="calendar"></i>Date {{ 'lost' if item['type'] == 'lost' else 'found' }}</dt><dd>{{ item['event_date'] }}</dd>
+        <dt><i data-lucide="user"></i>Reported by</dt><dd>{{ item['reporter_name'] }}</dd>
+        <dt><i data-lucide="cpu"></i>AI Indexed</dt><dd>{{ 'Text' if item['has_text_embedding'] else 'Pending' }}{% if item['has_image_embedding'] %} + Vision{% endif %}</dd>
+      </dl>
+    </div>
+
+    {% if matches %}
+      <div class="card">
+        <div class="card-header"><h2><i data-lucide="sparkles"></i>AI Matches ({{ matches|length }})</h2></div>
+        <div class="list">
+          {% for m in matches %}
+            {% set other_id = m['found_item_id'] if item['type'] == 'lost' else m['lost_item_id'] %}
+            {% set other_title = m['found_title'] if item['type'] == 'lost' else m['lost_title'] %}
+            <a href="{{ url_for('matches.detail', match_id=m['id']) }}" class="list-row">
+              <div class="grow">
+                <div class="fw-600 truncate">{{ other_title }}</div>
+                <div class="text-xs muted">Status: {{ m['status'] }}</div>
+              </div>
+              <span class="score-badge {{ m['overall_score']|score_class }}">{{ m['overall_score']|pct }}</span>
+            </a>
+          {% endfor %}
+        </div>
+      </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

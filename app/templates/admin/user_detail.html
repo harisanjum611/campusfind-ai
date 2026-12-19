@@ -1,0 +1,53 @@
+{% extends "layouts/app_shell.html" %}
+{% block title %}{{ user['full_name'] }}{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div>
+    <div class="eyebrow"><i data-lucide="user"></i>Student Profile</div>
+    <h1>{{ user['full_name'] }}</h1>
+    <p>{{ user['email'] }} · {{ user['student_id'] or 'Admin' }}</p>
+  </div>
+  <div class="flex gap-2">
+    {% if user['id'] != current_user.id %}
+      <form method="post" action="{{ url_for('admin.user_toggle', user_id=user['id']) }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <button type="submit" class="btn btn-outline">{{ 'Suspend Account' if user['is_active'] else 'Reactivate Account' }}</button>
+      </form>
+      {% if user['role'] != 'admin' %}
+        <form method="post" action="{{ url_for('admin.user_delete', user_id=user['id']) }}" data-confirm="Delete this student and all their reports?">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <button type="submit" class="btn btn-danger">Delete User</button>
+        </form>
+      {% endif %}
+    {% endif %}
+  </div>
+</div>
+
+<div class="grid-3 mb-6">
+  <div class="card"><div class="text-sm muted">Points</div><div class="stat-value" style="font-size:2rem;font-weight:800;color:var(--accent)">{{ user['total_points'] }}</div></div>
+  <div class="card"><div class="text-sm muted">Reports</div><div class="stat-value" style="font-size:2rem;font-weight:800">{{ items|length }}</div></div>
+  <div class="card"><div class="text-sm muted">Claims</div><div class="stat-value" style="font-size:2rem;font-weight:800">{{ claims|length }}</div></div>
+</div>
+
+<div class="grid-2">
+  <div class="card">
+    <div class="card-header"><h3><i data-lucide="package"></i>Reports</h3></div>
+    {% for i in items %}
+      <a href="{{ url_for('items.detail', item_id=i['id']) }}" class="list-row">
+        <span class="pill pill-{{ i['type'] }}">{{ i['type'] }}</span>
+        <span class="grow truncate fw-600">{{ i['title'] }}</span>
+        <span class="pill pill-{{ i['status'] }}">{{ i['status'] }}</span>
+      </a>
+    {% else %}<p class="muted text-sm mb-0">No reports.</p>{% endfor %}
+  </div>
+  <div class="card">
+    <div class="card-header"><h3><i data-lucide="history"></i>Reward Ledger</h3></div>
+    {% for r in history %}
+      <div class="list-row">
+        <span class="grow text-sm">{{ reason_labels.get(r['reason'], r['reason']) }}</span>
+        <strong style="color:{{ 'var(--accent)' if r['points'] > 0 else '#f87171' }}">{{ '%+d'|format(r['points']) }}</strong>
+      </div>
+    {% else %}<p class="muted text-sm mb-0">No rewards yet.</p>{% endfor %}
+  </div>
+</div>
+{% endblock %}

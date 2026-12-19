@@ -1,0 +1,50 @@
+{% extends "layouts/app_shell.html" %}
+{% block title %}Interactive Campus Map{% endblock %}
+{% block head_extra %}
+  <link rel="stylesheet" href="{{ url_for('static', filename='vendor/leaflet/leaflet.css') }}">
+{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div>
+    <div class="eyebrow"><i data-lucide="map"></i>Leaflet + OpenStreetMap</div>
+    <h1>Interactive Campus Map</h1>
+    <p>Explore campus buildings and active lost &amp; found markers. Click any marker for details.</p>
+  </div>
+  <div class="flex gap-2 flex-wrap">
+    <select id="map-type" aria-label="Filter by type" style="width:auto">
+      <option value="">Lost &amp; Found</option>
+      <option value="lost">Lost only</option>
+      <option value="found">Found only</option>
+    </select>
+    <select id="map-category" aria-label="Filter by category" style="width:auto">
+      <option value="">All categories</option>
+      {% for c in CATEGORIES %}
+        <option value="{{ c.name }}">{{ c.name }}</option>
+      {% endfor %}
+    </select>
+  </div>
+</div>
+
+<div id="map-unconfigured" class="alert alert-info mb-4 hidden">
+  <i data-lucide="info"></i>
+  <div>Campus coordinates are not configured yet.
+    {% if current_user.is_admin %}
+      <a href="{{ url_for('admin.locations') }}" class="fw-600">Configure campus centre &amp; building pins</a>.
+    {% else %}
+      Ask an administrator to configure building coordinates in Campus Locations.
+    {% endif %}
+  </div>
+</div>
+
+<div class="map-layout">
+  <div id="campus-map" class="map-box" data-map-explorer="map-items-list"></div>
+  <div class="card map-sidebar">
+    <div class="card-header"><h3><i data-lucide="list"></i>Mapped Items</h3></div>
+    <div id="map-items-list" class="list"></div>
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}
+  <script src="{{ url_for('static', filename='vendor/leaflet/leaflet.js') }}"></script>
+  <script src="{{ url_for('static', filename='js/map.js') }}"></script>
+{% endblock %}
