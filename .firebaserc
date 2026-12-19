@@ -1,0 +1,6 @@
+{
+  "projects": {
+    "default": "bubbly-synthesis-blhpf",
+    "production": "bubbly-synthesis-blhpf"
+  }
+}

@@ -44,6 +44,11 @@ def create_app(config_name: str | None = None, overrides: dict | None = None) ->
     register_cli(app)
     with app.app_context():
         bootstrap_database()
+        if os.environ.get("SEED_DEMO_ON_BOOT") == "1":
+            from .database.connection import query_value
+            if query_value("SELECT COUNT(*) FROM items", default=0) == 0:
+                from .demo_seed import run_seed
+                run_seed(reset=False)
 
     model_registry.configure(app.config["MODEL_CACHE_DIR"], app.config["TEXT_MODEL_NAME"], app.config["AI_ENABLED"])
     if app.config.get("AI_WARMUP") and app.config["AI_ENABLED"] and not app.testing:

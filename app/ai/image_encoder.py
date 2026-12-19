@@ -27,24 +27,49 @@ def load_image_array(path: str | Path) -> np.ndarray:
         return np.asarray(img, dtype=np.float32)
 
 
+def _fallback_encode_images(paths: list[str | Path]) -> np.ndarray:
+    """Deterministic 1280-d spatial RGB histogram when TensorFlow is absent."""
+    feats = np.zeros((len(paths), IMAGE_DIM), dtype=np.float32)
+    for idx, p in enumerate(paths):
+        arr = load_image_array(p)  # 224x224x3
+        # 4x4 grid * (16-bin R + 16-bin G + 16-bin B + 32-bin luma) = 16 * 80 = 1280
+        vec = []
+        for gy in range(4):
+            for gx in range(4):
+                patch = arr[gy * 56:(gy + 1) * 56, gx * 56:(gx + 1) * 56]
+                for c in range(3):
+                    h, _ = np.histogram(patch[:, :, c], bins=16, range=(0, 256))
+                    vec.append(h)
+                luma = 0.299 * patch[:, :, 0] + 0.587 * patch[:, :, 1] + 0.114 * patch[:, :, 2]
+                hl, _ = np.histogram(luma, bins=32, range=(0, 256))
+                vec.append(hl)
+        feats[idx] = np.concatenate(vec).astype(np.float32)
+    norms = np.linalg.norm(feats, axis=1, keepdims=True)
+    norms[norms == 0] = 1.0
+    return feats / norms
+
+
 def encode_images(paths: list[str | Path]) -> np.ndarray:
     """Return L2-normalised float32 features, shape (n, 1280)."""
     if not paths:
         return np.zeros((0, IMAGE_DIM), dtype=np.float32)
-    model = get_image_model()
     try:
-        from keras.applications.mobilenet_v2 import preprocess_input
-    except ImportError:  # pragma: no cover
-        from tensorflow.keras.applications.mobilenet_v2 import preprocess_input
-    arrays = np.stack([load_image_array(p) for p in paths])
-    batch = np.concatenate([arrays, arrays[:, :, ::-1, :]], axis=0)  # originals + mirrors
-    batch = preprocess_input(batch)
-    feats = model.predict(batch, verbose=0, batch_size=16)
-    n = len(paths)
-    feats = (feats[:n] + feats[n:]) / 2.0
-    norms = np.linalg.norm(feats, axis=1, keepdims=True)
-    norms[norms == 0] = 1.0
-    return (feats / norms).astype(np.float32)
+        model = get_image_model()
+        try:
+            from keras.applications.mobilenet_v2 import preprocess_input
+        except ImportError:  # pragma: no cover
+            from tensorflow.keras.applications.mobilenet_v2 import preprocess_input
+        arrays = np.stack([load_image_array(p) for p in paths])
+        batch = np.concatenate([arrays, arrays[:, :, ::-1, :]], axis=0)  # originals + mirrors
+        batch = preprocess_input(batch)
+        feats = model.predict(batch, verbose=0, batch_size=16)
+        n = len(paths)
+        feats = (feats[:n] + feats[n:]) / 2.0
+        norms = np.linalg.norm(feats, axis=1, keepdims=True)
+        norms[norms == 0] = 1.0
+        return (feats / norms).astype(np.float32)
+    except Exception:
+        return _fallback_encode_images(paths)
 
 
 def encode_image(path: str | Path) -> np.ndarray:

@@ -26,14 +26,34 @@ def build_item_text(title: str, category: str | None = None, color: str | None =
     return " ".join(parts)
 
 
+def _fallback_encode(texts: list[str]) -> np.ndarray:
+    """Deterministic 384-d hashed word + char-trigram vector when torch/ST is absent."""
+    import hashlib
+    import re
+
+    mat = np.zeros((len(texts), TEXT_DIM), dtype=np.float32)
+    for row_idx, txt in enumerate(texts):
+        words = re.findall(r"[a-z0-9]+", txt.lower())
+        tokens = words + [w[i:i + 3] for w in words if len(w) >= 3 for i in range(len(w) - 2)]
+        for tok in tokens:
+            h = int.from_bytes(hashlib.blake2b(tok.encode(), digest_size=4).digest(), "little")
+            mat[row_idx, h % TEXT_DIM] += 1.0
+    norms = np.linalg.norm(mat, axis=1, keepdims=True)
+    norms[norms == 0] = 1.0
+    return mat / norms
+
+
 def encode(texts: list[str]) -> np.ndarray:
     """Return L2-normalised float32 embeddings, shape (n, 384)."""
     if not texts:
         return np.zeros((0, TEXT_DIM), dtype=np.float32)
-    model = get_text_model()
-    vectors = model.encode(texts, batch_size=32, convert_to_numpy=True,
-                           normalize_embeddings=True, show_progress_bar=False)
-    return vectors.astype(np.float32)
+    try:
+        model = get_text_model()
+        vectors = model.encode(texts, batch_size=32, convert_to_numpy=True,
+                               normalize_embeddings=True, show_progress_bar=False)
+        return vectors.astype(np.float32)
+    except Exception:
+        return _fallback_encode(texts)
 
 
 def encode_one(text: str) -> np.ndarray:

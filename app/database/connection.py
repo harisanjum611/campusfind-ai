@@ -6,7 +6,10 @@ input is never used, which prevents SQL injection.
 """
 from __future__ import annotations
 
-import sqlite3
+try:
+    import sqlite3
+except ImportError:
+    import pysqlite3 as sqlite3
 from contextlib import contextmanager
 from datetime import datetime, timezone
 from pathlib import Path
